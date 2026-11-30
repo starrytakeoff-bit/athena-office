@@ -2086,10 +2086,12 @@
   /* 모니터는 방 전체 클릭(대시보드로 이동) 안에 있으므로, 모니터를 누를 때는
      링크 이동만 하고 방 클릭으로 번지지 않게 stopPropagation 으로 끊는다. */
   var BLOG_URL = (L && (L.naver_blog || L.blog)) || "https://blog.naver.com/hera_t";
+  var BLOG_URL_MOBILE = (L && L.naver_blog_mobile) || "https://m.blog.naver.com/hera_t";
   var blogScreen = document.getElementById("blogScreen");
   if(blogScreen){
-    blogScreen.setAttribute("href", BLOG_URL);
-    if(IS_IOS) blogScreen.removeAttribute("target");   /* iOS는 같은 탭, 데스크톱은 새 탭 */
+    /* iOS는 모바일 블로그(m.blog) 주소로 같은 탭 이동, 데스크톱은 PC 주소로 새 탭 */
+    blogScreen.setAttribute("href", IS_IOS ? BLOG_URL_MOBILE : BLOG_URL);
+    if(IS_IOS) blogScreen.removeAttribute("target");
     blogScreen.addEventListener("click", function(e){ e.stopPropagation(); });
     blogScreen.addEventListener("keydown", function(e){
       if(e.key === "Enter" || e.key === " ") e.stopPropagation();

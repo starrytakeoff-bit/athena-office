@@ -1,0 +1,2221 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Office Dashboard</title>
+<style>
+  :root{
+    --bg:#f4f2fb; --bg2:#eef1f8; --surface:#ffffff; --surface2:#f8f7fd;
+    --ink:#252a3d; --ink2:#4c5268; --muted:#7d839c; --line:#e4e2f0;
+    --lilac:#7c6bd6; --lilac-soft:#ece8fb; --lilac-deep:#5a4bb8;
+    --slate:#39405a; --ok:#2f8f6b; --ok-soft:#e5f5ee;
+    --pause:#a9772a; --pause-soft:#fbf0dc;
+    --wait:#4b6fb5; --wait-soft:#e8eefb;
+    --done:#6a7089; --done-soft:#eff0f5;
+    --shadow:0 1px 2px rgba(37,42,61,.04),0 8px 24px rgba(58,50,110,.07);
+    --shadow-lg:0 18px 50px rgba(37,30,80,.22);
+    --radius:18px;
+  }
+  html[data-theme="dark"]{
+    --bg:#14151f; --bg2:#191b28; --surface:#1e2030; --surface2:#242739;
+    --ink:#e8e9f2; --ink2:#c3c6d8; --muted:#8d92ab; --line:#2e3146;
+    --lilac:#a394f2; --lilac-soft:#2c2a46; --lilac-deep:#bfb2ff;
+    --slate:#cdd2e6; --ok:#63c9a2; --ok-soft:#1e3a31;
+    --pause:#e0ae5f; --pause-soft:#3a2f1e;
+    --wait:#8faee8; --wait-soft:#22304d;
+    --done:#9aa0b8; --done-soft:#282b3c;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 26px rgba(0,0,0,.28);
+    --shadow-lg:0 20px 60px rgba(0,0,0,.55);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+    background:
+      radial-gradient(1200px 480px at 12% -10%, var(--lilac-soft) 0%, transparent 60%),
+      radial-gradient(900px 420px at 92% 0%, var(--bg2) 0%, transparent 55%),
+      var(--bg);
+    color:var(--ink); line-height:1.55; -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  a{color:var(--lilac-deep); text-decoration:none}
+  button{font-family:inherit}
+  .wrap{max-width:1220px;margin:0 auto;padding:26px 20px 80px}
+
+  /* ── header ── */
+  header.top{
+    display:flex;align-items:flex-start;justify-content:space-between;gap:18px;
+    margin-bottom:22px;flex-wrap:wrap;
+  }
+  .brandline{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--lilac);box-shadow:0 0 0 4px var(--lilac-soft)}
+  .kicker{font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  h1{font-size:clamp(24px,3.4vw,36px);line-height:1.2;margin:0 0 8px;letter-spacing:-.02em}
+  h1 span{color:var(--lilac-deep)}
+  .sub{color:var(--ink2);font-size:14.5px;margin:0}
+  .sub b{color:var(--ink)}
+  .top-actions{display:flex;gap:8px;align-items:center}
+  .theme-btn{
+    border:1px solid var(--line);background:var(--surface);color:var(--ink);
+    border-radius:999px;padding:9px 15px;font-size:13.5px;font-weight:600;cursor:pointer;
+    box-shadow:var(--shadow);display:flex;align-items:center;gap:7px;transition:.18s;
+  }
+  .theme-btn:hover{transform:translateY(-1px);border-color:var(--lilac)}
+
+  /* ── AI office floor ── */
+  .office{
+    background:linear-gradient(180deg,var(--surface) 0%,var(--surface2) 100%);
+    border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);
+    padding:20px 20px 0;margin-bottom:20px;overflow:hidden;position:relative;
+  }
+  .office-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;position:relative}
+  .office-kicker{font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--lilac-deep);font-weight:800}
+  .office-head h2{font-size:clamp(19px,2.4vw,24px);margin:5px 0 6px;letter-spacing:-.02em}
+  .office-sub{margin:0;font-size:13.6px;color:var(--ink2);max-width:56ch;word-break:keep-all;line-height:1.5}
+  .office-tip{
+    display:inline-flex;align-items:center;gap:7px;font-size:12.2px;font-weight:700;color:var(--muted);
+    background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:7px 13px;white-space:nowrap;
+  }
+  .office-tip i{width:7px;height:7px;border-radius:50%;background:var(--lilac);box-shadow:0 0 0 3px var(--lilac-soft)}
+  .floor-scroll{overflow-x:auto;overflow-y:hidden;margin:14px -20px 0;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+  .floor-scroll::-webkit-scrollbar{height:7px}
+  .floor-scroll::-webkit-scrollbar-thumb{background:var(--line);border-radius:99px}
+  .floor-inner{min-width:100%}
+  .floor-svg{display:block;width:100%;height:auto;border-radius:2px}
+  .plates{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);margin-top:0}
+  .plate{
+    padding:13px 15px 15px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:4px;
+    transition:background .2s;min-width:0;
+  }
+  .plate:last-child{border-right:0}
+  .plate:hover,.plate.lit{background:var(--lilac-soft)}
+  .plate-top{display:flex;align-items:center;gap:7px;font-size:10.8px;font-weight:800;letter-spacing:.03em;color:var(--muted)}
+  .plate-no{
+    font-variant-numeric:tabular-nums;background:var(--surface);border:1px solid var(--line);
+    border-radius:6px;padding:1px 5px;color:var(--lilac-deep);letter-spacing:0
+  }
+  .plate-name{font-size:16px;font-weight:800;letter-spacing:-.01em;line-height:1.2;word-break:keep-all}
+  .plate-job{font-size:12.4px;color:var(--ink2);line-height:1.35;word-break:keep-all}
+  .plate-foot{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:7px}
+  .plate-chip{
+    display:inline-flex;align-items:center;gap:5px;font-size:11.4px;font-weight:700;
+    color:var(--ink2);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px 9px;
+    white-space:nowrap;
+  }
+  .plate-chip:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ok)}
+  .plate-btn{
+    display:inline-flex;align-items:center;gap:4px;font-size:11.8px;font-weight:800;
+    color:var(--lilac-deep);background:var(--lilac-soft);border:1px solid var(--line);
+    border-radius:999px;padding:5px 11px;cursor:pointer;white-space:nowrap;transition:.16s;font-family:inherit;
+  }
+  .plate-btn:hover{background:var(--lilac);color:#fff;border-color:var(--lilac)}
+  html[data-theme="dark"] .plate-btn:hover{color:#14151f}
+  .scroll-hint{display:none;text-align:center;font-size:12px;color:var(--muted);padding:9px 0 12px;font-weight:700}
+  .office .room{cursor:pointer}
+  .office .room .lamp-glow{opacity:0;transition:opacity .5s ease}
+  .office .room:hover .lamp-glow,.office .room.lit .lamp-glow{opacity:1}
+  .office .room .screen-flicker{transition:opacity .25s}
+  .office .room:hover .screen-flicker,.office .room.lit .screen-flicker{animation:scrFlick 2.8s ease-in-out infinite}
+  .office .room .char{transform-box:fill-box;transform-origin:50% 100%}
+  .office .room:hover .char,.office .room.lit .char{animation:charBob 2s ease-in-out infinite}
+  .office .room .leaves{transform-box:fill-box;transform-origin:50% 100%}
+  .office .room:hover .leaves,.office .room.lit .leaves{animation:leafSway 3.4s ease-in-out infinite}
+  .office .room .notes{opacity:.55;transition:opacity .4s}
+  .office .room:hover .notes,.office .room.lit .notes{opacity:1;animation:noteFloat 2.6s ease-in-out infinite}
+  .office .room .window{transition:filter .45s}
+  .office .room:hover .window,.office .room.lit .window{filter:brightness(1.05)}
+  @keyframes scrFlick{0%,100%{opacity:1}42%{opacity:.5}62%{opacity:.85}}
+  @keyframes charBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+  @keyframes leafSway{0%,100%{transform:rotate(-2.2deg)}50%{transform:rotate(2.2deg)}}
+  @keyframes noteFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  .office-toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,14px);opacity:0;pointer-events:none;
+    background:var(--ink);color:var(--surface);font-size:13.4px;font-weight:700;border-radius:999px;
+    padding:11px 20px;box-shadow:var(--shadow-lg);z-index:120;transition:opacity .25s,transform .25s;
+  }
+  .office-toast.on{opacity:1;transform:translate(-50%,0)}
+  html[data-theme="dark"] .office-toast{background:#e8e9f2;color:#14151f}
+  .flash{animation:flashRing 1.5s ease}
+  @keyframes flashRing{0%{box-shadow:0 0 0 0 rgba(124,107,214,.45)}100%{box-shadow:0 0 0 16px rgba(124,107,214,0)}}
+  @media (max-width:980px){
+    .floor-inner{min-width:920px}
+    .plates{grid-template-columns:repeat(4,1fr)}
+    .plate-foot{flex-direction:column;align-items:flex-start;gap:5px}
+    .scroll-hint{display:block}
+  }
+  @media (max-width:620px){
+    .office{padding:16px 14px 0;border-radius:18px}
+    .floor-scroll{margin:12px -14px 0}
+    .floor-inner{min-width:1000px}
+    .plate{padding:11px 12px 13px;gap:3px}
+    .plate-name{font-size:14.5px}
+    .plate-job{font-size:11.4px}
+    .plate-foot{flex-direction:column;align-items:flex-start;gap:6px;margin-top:8px}
+    .office-tip{display:none}
+  }
+  html[data-theme="dark"] .office{background:linear-gradient(180deg,var(--surface) 0%,var(--surface2) 100%)}
+  html[data-theme="dark"] .floor-svg{filter:brightness(.92) saturate(1.04)}
+  @media (prefers-reduced-motion:reduce){
+    .office .room .char,.office .room .leaves,.office .room .notes,.office .room .screen-flicker{animation:none!important}
+  }
+
+  /* ── KPI ── */
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+  .kpi{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:16px 18px;box-shadow:var(--shadow);position:relative;overflow:hidden;
+  }
+  .kpi:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--lilac);opacity:.85}
+  .kpi .lab{font-size:12.5px;color:var(--muted);font-weight:700;letter-spacing:.02em;margin-bottom:6px}
+  .kpi .val{font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+  .kpi .val small{font-size:14px;font-weight:700;color:var(--ink2);margin-left:4px}
+  .kpi .meta{font-size:12.5px;color:var(--ink2);margin-top:5px}
+  .kpi.next .val{font-size:20px}
+
+  /* ── controls ── */
+  .panel{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:16px;box-shadow:var(--shadow);margin-bottom:20px;
+  }
+  .controls-top{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+  .search{
+    flex:1 1 260px;display:flex;align-items:center;gap:9px;
+    background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px 14px;
+  }
+  .search input{
+    border:0;background:transparent;outline:none;font-size:14.5px;color:var(--ink);width:100%;
+  }
+  .search input::placeholder{color:var(--muted)}
+  .search svg{flex:0 0 auto;opacity:.55}
+  .seg{display:flex;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:3px}
+  .seg button{
+    border:0;background:transparent;color:var(--ink2);font-size:13.5px;font-weight:700;
+    padding:8px 14px;border-radius:9px;cursor:pointer;transition:.16s;
+  }
+  .seg button.on{background:var(--surface);color:var(--lilac-deep);box-shadow:var(--shadow)}
+  .cats{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:thin}
+  .cats::-webkit-scrollbar{height:6px}
+  .cats::-webkit-scrollbar-thumb{background:var(--line);border-radius:99px}
+  .cat{
+    flex:0 0 auto;border:1px solid var(--line);background:var(--surface2);color:var(--ink2);
+    border-radius:999px;padding:8px 14px;font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap;transition:.16s;
+  }
+  .cat:hover{border-color:var(--lilac);color:var(--lilac-deep)}
+  .cat.on{background:var(--lilac);border-color:var(--lilac);color:#fff;box-shadow:0 6px 16px rgba(124,107,214,.32)}
+  html[data-theme="dark"] .cat.on{color:#14151f}
+  .cat .n{opacity:.72;font-weight:700;font-size:12px;margin-left:5px}
+  .statuses{display:flex;gap:7px;flex-wrap:wrap;margin-top:6px;align-items:center}
+  .statuses .slab{font-size:12px;color:var(--muted);font-weight:700;margin-right:2px}
+  .stf{
+    border:1px solid var(--line);background:transparent;color:var(--ink2);border-radius:999px;
+    padding:6px 12px;font-size:12.5px;font-weight:700;cursor:pointer;transition:.16s;
+  }
+  .stf.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+  .countline{font-size:13px;color:var(--muted);margin:10px 2px 0}
+  .countline b{color:var(--ink)}
+
+  /* ── cards ── */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:15px}
+  .card{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:17px 17px 14px;box-shadow:var(--shadow);cursor:pointer;position:relative;
+    display:flex;flex-direction:column;gap:9px;transition:transform .18s,box-shadow .18s,border-color .18s;
+  }
+  .card:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(58,50,110,.14);border-color:var(--lilac)}
+  .card:focus-visible{outline:2px solid var(--lilac);outline-offset:2px}
+  .card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .chip{
+    font-size:11.5px;font-weight:700;color:var(--muted);background:var(--surface2);
+    border:1px solid var(--line);border-radius:7px;padding:3px 8px;white-space:nowrap;
+  }
+  .badge{
+    font-size:11.5px;font-weight:800;border-radius:999px;padding:3px 9px;white-space:nowrap;
+    display:inline-flex;align-items:center;gap:5px;
+  }
+  .badge:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+  .b-active{color:var(--ok);background:var(--ok-soft)}
+  .b-paused{color:var(--pause);background:var(--pause-soft)}
+  .b-waiting{color:var(--wait);background:var(--wait-soft)}
+  .b-done{color:var(--done);background:var(--done-soft)}
+  .card h3{font-size:16.5px;line-height:1.35;margin:0;letter-spacing:-.01em}
+  .upd{font-size:11.8px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .sum{font-size:13.6px;color:var(--ink2);margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;min-height:63px}
+  .metrics{display:flex;flex-wrap:wrap;gap:6px}
+  .met{
+    font-size:11.8px;background:var(--lilac-soft);color:var(--lilac-deep);
+    border-radius:7px;padding:3px 8px;font-weight:600;max-width:100%;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .card-foot{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    border-top:1px solid var(--line);padding-top:10px;margin-top:auto;
+  }
+  .links{display:flex;gap:6px;flex-wrap:wrap}
+  .lnk{
+    font-size:12px;font-weight:700;color:var(--lilac-deep);background:var(--surface2);
+    border:1px solid var(--line);border-radius:8px;padding:5px 9px;
+    display:inline-flex;align-items:center;gap:4px;transition:.15s;
+  }
+  .lnk:hover{background:var(--lilac);color:#fff;border-color:var(--lilac)}
+  html[data-theme="dark"] .lnk:hover{color:#14151f}
+  .more{font-size:12.5px;font-weight:800;color:var(--muted);display:flex;align-items:center;gap:3px}
+  .empty{
+    text-align:center;padding:56px 20px;color:var(--muted);background:var(--surface);
+    border:1px dashed var(--line);border-radius:var(--radius);font-size:14px;
+  }
+
+  /* ── timeline ── */
+  .tl-group{margin-bottom:26px}
+  .tl-head{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+  .tl-head h2{font-size:17px;margin:0;letter-spacing:-.01em}
+  .tl-head .rule{flex:1;height:1px;background:var(--line)}
+  .tl{position:relative;padding-left:26px}
+  .tl:before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:var(--line);border-radius:2px}
+  .ev{position:relative;padding:12px 15px;background:var(--surface);border:1px solid var(--line);
+      border-radius:13px;margin-bottom:10px;box-shadow:var(--shadow);cursor:pointer;transition:.16s}
+  .ev:hover{border-color:var(--lilac);transform:translateX(2px)}
+  .ev:before{
+    content:"";position:absolute;left:-25px;top:18px;width:11px;height:11px;border-radius:50%;
+    background:var(--surface);border:2.5px solid var(--lilac);
+  }
+
+  /* ── upcoming strip ── */
+  .upcoming{display:flex;gap:9px;overflow-x:auto;margin:-4px 0 20px;padding:2px 2px 6px;scrollbar-width:thin}
+  .upcoming::-webkit-scrollbar{height:6px}
+  .upcoming::-webkit-scrollbar-thumb{background:var(--line);border-radius:99px}
+  .up{
+    flex:0 0 auto;display:flex;align-items:center;gap:10px;cursor:pointer;
+    background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;
+    box-shadow:var(--shadow);transition:.16s;
+  }
+  .up:hover{border-color:var(--lilac);transform:translateY(-1px)}
+  .up .d{font-size:12.5px;font-weight:800;color:var(--lilac-deep);font-variant-numeric:tabular-nums}
+  .up .t{font-size:13.2px;font-weight:700;white-space:nowrap}
+  .up .dd{font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 8px;background:var(--wait-soft);color:var(--wait);font-variant-numeric:tabular-nums}
+  .up .dd.soon{background:var(--pause-soft);color:var(--pause)}
+  .up .dd.today{background:var(--lilac);color:#fff}
+  .ev.paused:before{border-color:var(--pause)}
+  .ev .row{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+  .ev .when{font-size:13px;font-weight:800;color:var(--lilac-deep);font-variant-numeric:tabular-nums;min-width:74px}
+  .ev .what{font-size:14.2px;font-weight:700}
+  .ev .note{font-size:12.6px;color:var(--muted);margin-top:3px}
+  .dday{
+    margin-left:auto;font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 9px;
+    background:var(--wait-soft);color:var(--wait);font-variant-numeric:tabular-nums;
+  }
+  .dday.soon{background:var(--pause-soft);color:var(--pause)}
+  .dday.today{background:var(--lilac);color:#fff}
+  .dday.past{background:var(--done-soft);color:var(--done)}
+
+  /* ── modal ── */
+  .overlay{
+    position:fixed;inset:0;background:rgba(24,22,42,.55);backdrop-filter:blur(3px);
+    display:none;align-items:flex-start;justify-content:center;padding:28px 16px;z-index:100;overflow:auto;
+  }
+  .overlay.open{display:flex}
+  .modal{
+    background:var(--surface);border-radius:22px;box-shadow:var(--shadow-lg);
+    width:100%;max-width:760px;max-height:calc(100vh - 56px);overflow:auto;
+    border:1px solid var(--line);animation:pop .18s ease-out;
+  }
+  @keyframes pop{from{opacity:0;transform:translateY(10px) scale(.99)}to{opacity:1;transform:none}}
+  .m-head{position:sticky;top:0;background:var(--surface);border-bottom:1px solid var(--line);
+    padding:20px 22px 16px;z-index:2;border-radius:22px 22px 0 0}
+  .m-head .toprow{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+  .m-head h2{font-size:21px;line-height:1.3;margin:8px 0 4px;letter-spacing:-.02em}
+  .m-meta{font-size:12.5px;color:var(--muted)}
+  .close{
+    border:1px solid var(--line);background:var(--surface2);color:var(--ink2);
+    width:34px;height:34px;border-radius:50%;font-size:17px;cursor:pointer;flex:0 0 auto;line-height:1;
+  }
+  .close:hover{border-color:var(--lilac);color:var(--lilac-deep)}
+  .m-body{padding:18px 22px 26px;display:flex;flex-direction:column;gap:20px}
+  .m-sum{font-size:14.5px;color:var(--ink2);margin:0}
+  .sec h4{
+    font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);
+    margin:0 0 9px;font-weight:800;
+  }
+  .sec ul{margin:0;padding-left:18px;color:var(--ink2);font-size:14px}
+  .sec li{margin:5px 0}
+  .sec p{margin:0;font-size:14px;color:var(--ink2)}
+  .m-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px}
+  .mm{background:var(--surface2);border:1px solid var(--line);border-radius:11px;padding:10px 12px}
+  .mm .k{font-size:11.6px;color:var(--muted);font-weight:700;margin-bottom:2px}
+  .mm .v{font-size:14px;font-weight:700;color:var(--ink)}
+  .todos{display:flex;flex-direction:column;gap:7px}
+  .todo{
+    display:flex;gap:10px;align-items:flex-start;background:var(--surface2);
+    border:1px solid var(--line);border-radius:11px;padding:10px 12px;font-size:13.8px;cursor:pointer;user-select:none;
+  }
+  .todo:hover{border-color:var(--lilac)}
+  .todo input{margin:3px 0 0;accent-color:var(--lilac);width:15px;height:15px;flex:0 0 auto;cursor:pointer}
+  .todo span{color:var(--ink2)}
+  .todo.done span{text-decoration:line-through;color:var(--muted)}
+  .m-links{display:flex;flex-wrap:wrap;gap:8px}
+  .biglink{
+    display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:700;
+    border:1px solid var(--line);background:var(--lilac-soft);color:var(--lilac-deep);
+    border-radius:11px;padding:9px 14px;transition:.15s;
+  }
+  .biglink:hover{background:var(--lilac);color:#fff;border-color:var(--lilac)}
+  html[data-theme="dark"] .biglink:hover{color:#14151f}
+  footer.foot{margin-top:34px;text-align:center;font-size:12.3px;color:var(--muted);line-height:1.8}
+  footer.foot .sep{margin:0 7px;opacity:.5}
+
+  @media (max-width:900px){
+    .kpis{grid-template-columns:repeat(2,1fr)}
+  }
+  @media (max-width:620px){
+    .wrap{padding:20px 14px 60px}
+    .kpis{grid-template-columns:1fr 1fr;gap:10px}
+    .kpi{padding:13px 14px;border-radius:15px}
+    .kpi .val{font-size:22px}
+    .kpi.next .val{font-size:16.5px}
+    .grid{grid-template-columns:1fr}
+    .sum{-webkit-line-clamp:4;min-height:0}
+    .m-head{padding:16px 16px 13px}
+    .m-body{padding:15px 16px 22px}
+    .overlay{padding:10px}
+    .seg button{padding:8px 10px;font-size:13px}
+    .ev .when{min-width:0}
+  }
+  @media print{
+    body{background:#fff}
+    .panel,.top-actions,.overlay{display:none!important}
+    .card{break-inside:avoid;box-shadow:none}
+  }
+
+  /* ── PIN 잠금 화면 ── */
+  :root{ --err:#c0392b; --err-soft:#fdeaea; }
+  html[data-theme="dark"]{ --err:#f08a80; --err-soft:#3a2224; }
+  body.locked{overflow:hidden}
+  body.locked .wrap, body.locked .overlay, body.locked .office-toast{display:none!important}
+  .lock{
+    position:fixed; inset:0; z-index:90; display:flex; align-items:center; justify-content:center;
+    padding:22px 18px calc(22px + env(safe-area-inset-bottom));
+    background:
+      radial-gradient(900px 420px at 18% -12%, var(--lilac-soft) 0%, transparent 60%),
+      radial-gradient(700px 380px at 108% 112%, var(--bg2) 0%, transparent 55%),
+      var(--bg);
+    -webkit-overflow-scrolling:touch; overflow-y:auto;
+  }
+  .lock-card{
+    width:100%; max-width:352px; background:var(--surface); border:1px solid var(--line);
+    border-radius:26px; box-shadow:var(--shadow-lg); padding:26px 22px 20px; text-align:center;
+  }
+  .lock-badge{
+    width:56px; height:56px; border-radius:18px; margin:0 auto 13px;
+    display:flex; align-items:center; justify-content:center;
+    background:var(--lilac-soft); color:var(--lilac-deep);
+  }
+  .lock-title{font-size:20px; margin:0 0 4px; letter-spacing:-.01em; color:var(--ink)}
+  .lock-desc{font-size:13.2px; color:var(--muted); margin:0 0 16px}
+  .pin-dots{display:flex; gap:12px; justify-content:center; margin:0 0 8px}
+  .pin-dot{
+    width:14px; height:14px; border-radius:50%; background:var(--surface2);
+    border:1.5px solid var(--line); transition:transform .16s, background .16s, border-color .16s;
+  }
+  .pin-dot.on{background:var(--lilac); border-color:var(--lilac); transform:scale(1.08)}
+  .pin-dots.err{animation:pinShake .42s ease}
+  .pin-dots.err .pin-dot{background:var(--err-soft); border-color:var(--err)}
+  @keyframes pinShake{
+    0%,100%{transform:translateX(0)} 20%{transform:translateX(-7px)}
+    40%{transform:translateX(6px)} 60%{transform:translateX(-4px)} 80%{transform:translateX(3px)}
+  }
+  .lock-msg{min-height:19px; font-size:12.6px; color:var(--muted); margin:4px 0 13px; line-height:1.45}
+  .lock-msg.err{color:var(--err); font-weight:600}
+  .pad{display:grid; grid-template-columns:repeat(3,1fr); gap:9px}
+  .pad button{
+    appearance:none; -webkit-appearance:none; height:54px; border-radius:16px; padding:0;
+    border:1px solid var(--line); background:var(--surface2); color:var(--ink);
+    font-size:21px; font-weight:600; cursor:pointer; transition:transform .12s, background .12s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .pad button:active{transform:scale(.96); background:var(--lilac-soft)}
+  .pad button.ghost{background:transparent; border-color:transparent; color:var(--muted); font-size:14px; font-weight:600}
+  .unlock-btn{
+    margin-top:13px; width:100%; border:0; border-radius:16px; padding:15px;
+    font-size:15px; font-weight:700; color:#fff; cursor:pointer;
+    background:linear-gradient(180deg, var(--lilac) 0%, var(--lilac-deep) 100%);
+    transition:opacity .18s, transform .12s;
+  }
+  .unlock-btn:active{transform:scale(.99)}
+  .unlock-btn:disabled{opacity:.4; cursor:default}
+  .lock-note{margin:13px 0 0; font-size:11.4px; color:var(--muted); line-height:1.55}
+  @media (max-height:620px){
+    .lock{align-items:flex-start}
+    .lock-card{padding:20px 18px 16px}
+    .pad button{height:48px}
+  }
+
+</style>
+</head>
+<body class="locked">
+<div class="lock" id="lock">
+  <div class="lock-card" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
+    <div class="lock-badge" aria-hidden="true">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.4" width="16" height="10.6" rx="3.2"></rect><path d="M8 10.4V7.2a4 4 0 0 1 8 0v3.2"></path><circle cx="12" cy="15.6" r="1.5" fill="currentColor" stroke="none"></circle></svg>
+    </div>
+    <h1 class="lock-title" id="lockTitle">업무 대시보드</h1>
+    <p class="lock-desc">PIN 4자리를 입력해 주세요</p>
+    <div class="pin-dots" id="pinDots" aria-hidden="true"><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span></div>
+    <p class="lock-msg" id="lockMsg" role="status" aria-live="polite">잠금을 풀면 오늘의 업무가 열립니다.</p>
+    <div class="pad" id="pad">
+      <button type="button" data-k="1">1</button>
+      <button type="button" data-k="2">2</button>
+      <button type="button" data-k="3">3</button>
+      <button type="button" data-k="4">4</button>
+      <button type="button" data-k="5">5</button>
+      <button type="button" data-k="6">6</button>
+      <button type="button" data-k="7">7</button>
+      <button type="button" data-k="8">8</button>
+      <button type="button" data-k="9">9</button>
+      <button type="button" class="ghost" data-k="clear" aria-label="입력 지우기">지움</button>
+      <button type="button" data-k="0">0</button>
+      <button type="button" class="ghost" data-k="del" aria-label="한 자리 지우기">⌫</button>
+    </div>
+    <button type="button" class="unlock-btn" id="unlockBtn" disabled>잠금 해제</button>
+    <p class="lock-note">업무 내용은 AES-GCM으로 암호화되어 있습니다.<br>PIN을 모르면 열리지 않습니다.</p>
+  </div>
+</div>
+
+
+<div class="wrap">
+
+  <header class="top">
+    <div>
+      <div class="brandline">
+        <span class="dot"></span>
+        <span class="kicker">Personal Assistant Dashboard</span>
+      </div>
+      <h1 id="h1top"></h1>
+      <p class="sub" id="subtop"></p>
+    </div>
+    <div class="top-actions">
+      <button class="theme-btn" id="lockBtn" aria-label="지금 잠그기"><span aria-hidden="true">🔒</span><span>잠금</span></button>
+      <button class="theme-btn" id="themeBtn" aria-label="다크 모드 전환"><span id="themeIcon">☀</span><span id="themeLabel">라이트</span></button>
+    </div>
+  </header>
+
+  <section class="office" id="office" aria-label="AI 4종 집무실">
+    <div class="office-head">
+      <div>
+        <div class="office-kicker">AI Office Floor</div>
+        <h2>네 개의 방, 네 명의 동료</h2>
+        <p class="office-sub">따뜻한 원목 책상과 화분, 스탠드 조명이 있는 집무실에서 넷이 함께 일합니다. 방을 누르면 그 일터로 데려갑니다.</p>
+      </div>
+      <div class="office-tip"><i></i>방 위에 마우스를 올리면 불이 켜집니다</div>
+    </div>
+
+    <div class="floor-scroll" id="floorScroll">
+      <div class="floor-inner">
+        <svg class="floor-svg" viewBox="0 0 1600 560" xmlns="http://www.w3.org/2000/svg" role="img"
+     aria-label="따뜻한 원목과 식물로 꾸민 네 개의 AI 집무실이 나란히 이어진 일러스트. 아테나, ChatGPT, Suno, Canva 캐릭터가 각자 책상에 앉아 일하고 있다.">
+  <defs>
+    <linearGradient id="wall-athena" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fcf7ff"/><stop offset="1" stop-color="#eee4fb"/></linearGradient>
+    <pattern id="stripe-athena" width="20" height="20" patternUnits="userSpaceOnUse">
+      <rect x="0" y="0" width="2.2" height="20" fill="#e8dcf8" opacity=".7"/></pattern>
+    <linearGradient id="desk-athena" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fbe0c2"/><stop offset=".4" stop-color="#f1c99c"/>
+      <stop offset="1" stop-color="#cd9865"/></linearGradient>
+    <linearGradient id="skirt-athena" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f1c99c"/><stop offset="1" stop-color="#a86f3e"/></linearGradient>
+    <linearGradient id="floor-athena" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#cd9865"/><stop offset=".3" stop-color="#f1c99c"/>
+      <stop offset="1" stop-color="#fbe0c2"/></linearGradient>
+    <linearGradient id="rug-athena" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e4d9fb"/><stop offset="1" stop-color="#f5eeff"/></linearGradient>
+    <linearGradient id="sky-athena" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#cfe4fb"/><stop offset="1" stop-color="#f2f8ff"/></linearGradient>
+    <linearGradient id="body-athena" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#bbaafa"/><stop offset="1" stop-color="#8674e0"/></linearGradient>
+    <linearGradient id="chair-athena" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e4dcf7"/><stop offset="1" stop-color="#cec3ec"/></linearGradient>
+    <radialGradient id="glow-athena" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ffe6ae" stop-opacity=".95"/>
+      <stop offset=".5" stop-color="#ffe6ae" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#ffe6ae" stop-opacity="0"/></radialGradient>
+    <linearGradient id="screen-athena" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#efe9ff"/></linearGradient>
+    <linearGradient id="curtain-athena" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f3ebff"/><stop offset=".55" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#f3ebff"/></linearGradient>
+    <linearGradient id="wall-chatgpt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f6fbf7"/><stop offset="1" stop-color="#e2efe8"/></linearGradient>
+    <pattern id="stripe-chatgpt" width="20" height="20" patternUnits="userSpaceOnUse">
+      <rect x="0" y="0" width="2.2" height="20" fill="#d6e9de" opacity=".7"/></pattern>
+    <linearGradient id="desk-chatgpt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f8dcbf"/><stop offset=".4" stop-color="#efc79c"/>
+      <stop offset="1" stop-color="#cc9763"/></linearGradient>
+    <linearGradient id="skirt-chatgpt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#efc79c"/><stop offset="1" stop-color="#a46d3c"/></linearGradient>
+    <linearGradient id="floor-chatgpt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#cc9763"/><stop offset=".3" stop-color="#efc79c"/>
+      <stop offset="1" stop-color="#f8dcbf"/></linearGradient>
+    <linearGradient id="rug-chatgpt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d6ebdf"/><stop offset="1" stop-color="#eaf5ee"/></linearGradient>
+    <linearGradient id="sky-chatgpt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d3ecf6"/><stop offset="1" stop-color="#f4fdff"/></linearGradient>
+    <linearGradient id="body-chatgpt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8cd6b8"/><stop offset="1" stop-color="#37a079"/></linearGradient>
+    <linearGradient id="chair-chatgpt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d8ebe1"/><stop offset="1" stop-color="#bfdacb"/></linearGradient>
+    <radialGradient id="glow-chatgpt" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ffe7b2" stop-opacity=".95"/>
+      <stop offset=".5" stop-color="#ffe7b2" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#ffe7b2" stop-opacity="0"/></radialGradient>
+    <linearGradient id="screen-chatgpt" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e6f6ee"/></linearGradient>
+    <linearGradient id="curtain-chatgpt" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#eaf6ef"/><stop offset=".55" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#eaf6ef"/></linearGradient>
+    <linearGradient id="wall-suno" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fef9f0"/><stop offset="1" stop-color="#f6e7cf"/></linearGradient>
+    <pattern id="stripe-suno" width="20" height="20" patternUnits="userSpaceOnUse">
+      <rect x="0" y="0" width="2.2" height="20" fill="#f2dfc1" opacity=".7"/></pattern>
+    <linearGradient id="desk-suno" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f9d9af"/><stop offset=".4" stop-color="#f0c08a"/>
+      <stop offset="1" stop-color="#c98a4e"/></linearGradient>
+    <linearGradient id="skirt-suno" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f0c08a"/><stop offset="1" stop-color="#9d6231"/></linearGradient>
+    <linearGradient id="floor-suno" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c98a4e"/><stop offset=".3" stop-color="#f0c08a"/>
+      <stop offset="1" stop-color="#f9d9af"/></linearGradient>
+    <linearGradient id="rug-suno" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f5dbba"/><stop offset="1" stop-color="#fcecd3"/></linearGradient>
+    <linearGradient id="sky-suno" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe0b0"/><stop offset="1" stop-color="#fff7e8"/></linearGradient>
+    <linearGradient id="body-suno" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f8d09c"/><stop offset="1" stop-color="#d89b54"/></linearGradient>
+    <linearGradient id="chair-suno" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f2ddc0"/><stop offset="1" stop-color="#ddc09a"/></linearGradient>
+    <radialGradient id="glow-suno" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ffdc93" stop-opacity=".95"/>
+      <stop offset=".5" stop-color="#ffdc93" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#ffdc93" stop-opacity="0"/></radialGradient>
+    <linearGradient id="screen-suno" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#fff3dc"/></linearGradient>
+    <linearGradient id="curtain-suno" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fbf0dd"/><stop offset=".55" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#fbf0dd"/></linearGradient>
+    <linearGradient id="wall-canva" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f9f9ff"/><stop offset="1" stop-color="#e6eafa"/></linearGradient>
+    <pattern id="stripe-canva" width="20" height="20" patternUnits="userSpaceOnUse">
+      <rect x="0" y="0" width="2.2" height="20" fill="#dce2f7" opacity=".7"/></pattern>
+    <linearGradient id="desk-canva" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fae0c4"/><stop offset=".4" stop-color="#f1cb9f"/>
+      <stop offset="1" stop-color="#cf9a67"/></linearGradient>
+    <linearGradient id="skirt-canva" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f1cb9f"/><stop offset="1" stop-color="#a77244"/></linearGradient>
+    <linearGradient id="floor-canva" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#cf9a67"/><stop offset=".3" stop-color="#f1cb9f"/>
+      <stop offset="1" stop-color="#fae0c4"/></linearGradient>
+    <linearGradient id="rug-canva" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#dde4fb"/><stop offset="1" stop-color="#eff2ff"/></linearGradient>
+    <linearGradient id="sky-canva" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#cfe7ff"/><stop offset="1" stop-color="#f4faff"/></linearGradient>
+    <linearGradient id="body-canva" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b3c2f8"/><stop offset="1" stop-color="#7289e1"/></linearGradient>
+    <linearGradient id="chair-canva" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#dde3f8"/><stop offset="1" stop-color="#c5cdee"/></linearGradient>
+    <radialGradient id="glow-canva" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ffe9b8" stop-opacity=".95"/>
+      <stop offset=".5" stop-color="#ffe9b8" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#ffe9b8" stop-opacity="0"/></radialGradient>
+    <linearGradient id="screen-canva" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#eef2ff"/></linearGradient>
+    <linearGradient id="curtain-canva" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#eef2ff"/><stop offset=".55" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#eef2ff"/></linearGradient>
+    <filter id="softBlur" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="5"/></filter>
+    <filter id="softBlur2" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="2"/></filter>
+  </defs>
+  
+  <g class="room" data-room="athena" id="room-athena" aria-label="아테나 집무실">
+    <g transform="translate(0 0)">
+      <clipPath id="clip-athena"><rect x="0" y="22" width="400" height="538"/></clipPath>
+      <g clip-path="url(#clip-athena)">
+
+
+    <rect x="0" y="22" width="400" height="402" fill="url(#wall-athena)"/>
+    <rect x="0" y="22" width="400" height="402" fill="url(#stripe-athena)" opacity=".5"/>
+    <rect x="0" y="22" width="400" height="60" fill="#ffffff" opacity=".16"/>
+    <rect x="0" y="408" width="400" height="16" fill="#fdfaf5" opacity=".95"/>
+    <rect x="0" y="406.6" width="400" height="1.8" fill="#a86f3e" opacity=".14"/>
+    <rect x="0" y="424" width="400" height="136" fill="url(#floor-athena)"/>
+    <rect x="0" y="424" width="400" height="18" fill="#a86f3e" opacity=".13"/>
+    <path d="M0 434 H400" stroke="#a86f3e" stroke-width="1.3" opacity="0.15"/><path d="M0 450 H400" stroke="#a86f3e" stroke-width="1.3" opacity="0.13"/><path d="M0 470 H400" stroke="#a86f3e" stroke-width="1.3" opacity="0.11"/><path d="M0 496 H400" stroke="#a86f3e" stroke-width="1.3" opacity="0.09"/><path d="M0 528 H400" stroke="#a86f3e" stroke-width="1.3" opacity="0.07"/><path d="M120 436 L108 560" stroke="#a86f3e" stroke-width="1.1" opacity=".09"/><path d="M202 436 L196 560" stroke="#a86f3e" stroke-width="1.1" opacity=".09"/><path d="M284 436 L284 560" stroke="#a86f3e" stroke-width="1.1" opacity=".09"/><path d="M366 436 L372 560" stroke="#a86f3e" stroke-width="1.1" opacity=".09"/>
+<circle cx="300" cy="96" r="132" fill="url(#glow-athena)" opacity=".2"/>
+
+    <g class="rug">
+      <path d="M96 468 H304 L336 530 Q339 538 328 538
+               H72 Q61 538 64 530 Z" fill="url(#rug-athena)" stroke="#d0c0f4" stroke-width="1.4"/>
+      <path d="M104 474 H296 L323 527 Q325 532 318 532
+               H82 Q75 532 77 527 Z" fill="none" stroke="#ffffff" stroke-width="2.6" opacity=".75"/>
+      <path d="M126 485 H274 L292 519 H108 Z" fill="#ffffff" opacity=".22"/>
+      <path d="M150 502 l 5 5 -5 5 -5 -5 z" fill="#d0c0f4" opacity=".55"/><path d="M200 502 l 5 5 -5 5 -5 -5 z" fill="#d0c0f4" opacity=".55"/><path d="M250 502 l 5 5 -5 5 -5 -5 z" fill="#d0c0f4" opacity=".55"/>
+    </g>
+
+    <g class="window" transform="translate(76 62)">
+      <path d="M-7 48.0 A53.0 53.0 0 0 1 99 48.0 L99 149 L-7 149 Z" fill="#ffffff" opacity=".98"/>
+      <path d="M-7 48.0 A53.0 53.0 0 0 1 99 48.0 L99 149 L-7 149 Z" fill="none" stroke="#a86f3e" stroke-opacity=".1" stroke-width="1"/>
+      <g transform="translate(0 9)">
+        <path d="M0 46.0 A46.0 46.0 0 0 1 92 46.0 L92 142 L0 142 Z" fill="url(#sky-athena)"/>
+        <clipPath id="skyclip-athena"><path d="M0 46.0 A46.0 46.0 0 0 1 92 46.0 L92 142 L0 142 Z"/></clipPath>
+        <g clip-path="url(#skyclip-athena)">
+          <circle cx="27.6" cy="30.36" r="11.96" fill="#fff6d6" opacity=".95"/>
+          <ellipse cx="68.08" cy="54.28" rx="13.8" ry="6.44" fill="#ffffff" opacity=".9"/>
+          <ellipse cx="58.88" cy="50.6" rx="10.12" ry="5.06" fill="#ffffff" opacity=".9"/>
+          <path d="M-4 120 Q22.08 84 47.84 114
+                   T96 108 L96 152 L-4 152 Z" fill="#c2dbc3" opacity=".92"/>
+          <path d="M-4 134 Q29.44 104 58.88 130
+                   T96 126 L96 152 L-4 152 Z" fill="#a4c8aa" opacity=".85"/>
+          <rect x="-4" y="-4" width="100" height="10" fill="#a86f3e" opacity=".1"/>
+        </g>
+        <path d="M46 0 L46 142" stroke="#ffffff" stroke-width="3.4"/>
+        <path d="M0 52 H92" stroke="#ffffff" stroke-width="3.4"/>
+        <path d="M6 4 L6 134" stroke="#ffffff" stroke-width="4.4" opacity=".25"/>
+      </g>
+      
+      <g class="sill-props">
+        <path d="M66 140 l -2 -13 q 8 -3 16 0 l -2 13 z" fill="#e3ab8a"/>
+        <path d="M74 127 q -6 -14 -2 -22" stroke="#57996f" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+        <ellipse cx="71" cy="104" rx="6.4" ry="3.6" fill="#7ebd96" transform="rotate(-38 71 104)"/>
+        <ellipse cx="79" cy="108" rx="5.6" ry="3.2" fill="#7ebd96" transform="rotate(34 79 108)"/>
+        <ellipse cx="75" cy="102" rx="4" ry="5" fill="#57996f" opacity=".9"/>
+        <rect x="9" y="130" width="26" height="4" rx="1.6" fill="#7c6bd6" opacity=".35"/>
+        <rect x="11" y="126" width="22" height="4" rx="1.6" fill="#57489f" opacity=".28"/>
+      </g>
+      <rect x="-18" y="144" width="128" height="8" rx="4" fill="#ffffff" opacity=".99"/>
+      <rect x="-18" y="152" width="128" height="2.6" rx="1.3" fill="#a86f3e" opacity=".15"/>
+    </g>
+
+    <g class="pendant">
+      <path d="M300 20 V44" stroke="#b8aa94" stroke-width="2"/>
+      <path d="M273 78 L289.2 44 H310.8 L327 78 Z"
+            fill="#e4dcf7" stroke="#7c6bd6" stroke-width="1.1" stroke-opacity=".38"/>
+      <path d="M289.2 44 H310.8 L327 78 H305.4 Z"
+            fill="#ffffff" opacity=".42"/>
+      <ellipse cx="300" cy="78" rx="27" ry="4.8" fill="#ffe6ae" opacity=".97"/>
+      <circle class="lamp-glow" cx="300" cy="108" r="62" fill="url(#glow-athena)" opacity="0"/>
+    </g>
+
+    <g class="wallboard">
+      <rect x="306" y="142" width="74" height="66" rx="5" fill="#fdfaf3" stroke="#cec3ec" stroke-width="2.6"/><circle cx="321" cy="168" r="3.2" fill="#7c6bd6" opacity=".5"/><circle cx="347" cy="168" r="3.2" fill="#7c6bd6" opacity=".5"/><circle cx="373" cy="168" r="3.2" fill="#7c6bd6" opacity=".5"/><circle cx="321" cy="190" r="3.2" fill="#7c6bd6" opacity=".5"/><circle cx="347" cy="190" r="3.2" fill="#7c6bd6" opacity=".5"/><circle cx="373" cy="190" r="3.2" fill="#7c6bd6" opacity=".5"/><rect x="316" y="152" width="32" height="4.4" rx="2.2" fill="#57489f" opacity=".4"/><rect x="358" y="160" width="10" height="12" rx="1.6" fill="#7c6bd6" opacity=".22" transform="rotate(8 358 160)"/>
+      <circle cx="343" cy="144" r="2.8" fill="#cec3ec"/>
+    </g>
+
+    <g class="lamp-stand">
+      <ellipse cx="34" cy="427" rx="20" ry="5.6" fill="#a86f3e" opacity=".22"/>
+      <path d="M19 422 q 15 -7 30 0 v 5 q -15 5 -30 0 z" fill="#57489f" opacity=".55"/>
+      <rect x="31" y="216" width="6" height="210" fill="#cbbca5"/>
+      <rect x="31" y="216" width="2" height="210" fill="#ffffff" opacity=".55"/>
+      <path d="M5 220 L19 172 Q34 165 49 172 L63 220 Z"
+            fill="#fffdf7" stroke="#7c6bd6" stroke-width="1.1" stroke-opacity=".45"/>
+      <path d="M19 172 Q34 165 49 172 L54 190 H14 Z" fill="#ffe6ae" opacity=".55"/>
+      <ellipse cx="34" cy="220" rx="29" ry="5.2" fill="#ffe6ae" opacity=".95"/>
+      <circle class="lamp-glow" cx="34" cy="226" r="58" fill="url(#glow-athena)" opacity="0"/>
+    </g>
+
+    <g class="hanging">
+      <path d="M214 22 v46" stroke="#c2b29b" stroke-width="1.8"/>
+      <path d="M209 72 L214 64 L219 72" stroke="#c2b29b" stroke-width="1.4" fill="none"/>
+      <path d="M197 76 Q214 66 231 76
+               Q214 94 197 76 Z" fill="#e3ab8a"/>
+      <path d="M197 76 Q214 66 231 76
+               Q214 80 197 76 Z" fill="#ffffff" opacity=".22"/>
+      <g class="leaves">
+        <path d="M197 76 q -7 16 -3 34" stroke="#57996f" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+        <path d="M231 76 q 8 18 2 40" stroke="#57996f" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+        <path d="M214 90 q -2 14 0 26" stroke="#57996f" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+        <ellipse cx="194" cy="94" rx="6" ry="3.8" fill="#7ebd96" transform="rotate(-50 194 94)"/>
+        <ellipse cx="194" cy="110" rx="5.4" ry="3.4" fill="#57996f" transform="rotate(-40 194 110)"/>
+        <ellipse cx="234" cy="98" rx="6" ry="3.8" fill="#7ebd96" transform="rotate(50 234 98)"/>
+        <ellipse cx="233" cy="116" rx="5.4" ry="3.4" fill="#57996f" transform="rotate(38 233 116)"/>
+        <ellipse cx="215" cy="116" rx="4.6" ry="3" fill="#7ebd96" transform="rotate(-70 215 116)"/>
+      </g>
+    </g>
+
+    <g class="basket">
+      <ellipse cx="372" cy="452" rx="21" ry="5" fill="#a86f3e" opacity=".14"/>
+      <path d="M352 450 L356 420 Q372 416 388 420 L392 450 Q372 454 352 450 Z"
+            fill="#f1c99c" stroke="#a86f3e" stroke-opacity=".25"/>
+      <path d="M354 430 q 18 5 36 0 M353 440 q 19 5 38 0" stroke="#a86f3e" stroke-width="1.4" fill="none" opacity=".26"/>
+      <ellipse cx="372" cy="419" rx="16.5" ry="4.6" fill="#cd9865" opacity=".9"/>
+      <path d="M368 417 q 3 -16 11 -22" stroke="#57996f" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <ellipse cx="380" cy="394" rx="7" ry="4" fill="#7ebd96" transform="rotate(28 380 394)"/>
+      <ellipse cx="373" cy="401" rx="6" ry="3.6" fill="#57996f" transform="rotate(-30 373 401)"/>
+    </g>
+
+    <g class="chair">
+      <rect x="210" y="208" width="116" height="143" rx="50" fill="#7c6bd6" opacity=".14"/>
+      <rect x="214" y="211" width="108" height="140" rx="46" fill="#cec3ec"/>
+      <rect x="218" y="212" width="100" height="139" rx="44" fill="url(#chair-athena)"/>
+      <path d="M268 218 v131" stroke="#cec3ec" stroke-width="1.6" opacity=".55"/>
+      <path d="M238 222 q 30 -8 60 0" stroke="#ffffff" stroke-width="2" fill="none" opacity=".35"/>
+      <rect x="218" y="212" width="9" height="139" rx="4.5" fill="#ffffff" opacity=".4"/>
+    </g>
+
+    <g class="char">
+      <rect x="224" y="264" width="88" height="89" rx="34" fill="url(#body-athena)"/>
+      <rect x="224" y="264" width="88" height="89" rx="34" fill="#8674e0" opacity=".22"/>
+      <path d="M244 284 q 24 12 48 0" stroke="#ffffff" stroke-width="2.2" fill="none" opacity=".3"/>
+      <circle cx="268" cy="238" r="36" fill="url(#body-athena)"/>
+      <circle cx="268" cy="238" r="36" fill="#bbaafa" opacity=".45"/>
+      <ellipse cx="255" cy="220" rx="11" ry="7" fill="#ffffff" opacity=".34"
+               transform="rotate(-24 255 220)"/>
+      <ellipse cx="246" cy="254" rx="7.4" ry="4.4" fill="#f79ab6" opacity=".4"/>
+      <ellipse cx="290" cy="254" rx="7.4" ry="4.4" fill="#f79ab6" opacity=".4"/>
+      <ellipse cx="255" cy="239" rx="7.4" ry="9.6" fill="#ffffff"/><circle cx="255" cy="240.8" r="4.2" fill="#2c2a3f"/><circle cx="256.5" cy="238.8" r="1.4" fill="#ffffff"/><ellipse cx="281" cy="239" rx="7.4" ry="9.6" fill="#ffffff"/><circle cx="281" cy="240.8" r="4.2" fill="#2c2a3f"/><circle cx="282.5" cy="238.8" r="1.4" fill="#ffffff"/>
+      <path d="M262.5 254 q 5.5 6 11 0" stroke="#2c2a3f" stroke-width="2.3"
+            fill="none" stroke-linecap="round"/>
+      
+    <g class="sprout">
+      <path d="M268 204 v-12" stroke="#57996f" stroke-width="2.4" stroke-linecap="round"/>
+      <ellipse cx="263" cy="192" rx="6" ry="4" fill="#7ebd96" transform="rotate(-28 263 192)"/>
+      <ellipse cx="273" cy="191" rx="6" ry="4" fill="#57996f" transform="rotate(28 273 191)"/>
+    </g>
+    <g class="collar">
+      <path d="M256 268 q 12 9 24 0" stroke="#ffffff" stroke-width="3" fill="none" opacity=".8" stroke-linecap="round"/>
+    </g>
+    </g>
+<ellipse cx="215" cy="428" rx="132" ry="9" fill="#5a3d22" opacity=".18" filter="url(#softBlur)"/>
+
+    <g class="desk">
+      <ellipse cx="215" cy="426" rx="147" ry="10" fill="#a86f3e" opacity=".07"/>
+      <rect x="90" y="348" width="250" height="16" rx="2" fill="#a86f3e" opacity=".13"/>
+      <rect x="78" y="345" width="274" height="14" rx="5.5" fill="url(#desk-athena)"/>
+      <rect x="81" y="345" width="268" height="4" rx="2" fill="#ffffff" opacity=".5"/>
+      <rect x="78" y="359" width="274" height="3" fill="#a86f3e" opacity=".26"/>
+      <rect x="84" y="362" width="262" height="11" rx="1.5" fill="url(#skirt-athena)" opacity=".88"/>
+      <rect x="84" y="362" width="262" height="2.2" fill="#ffffff" opacity=".13"/>
+      <rect x="94" y="373" width="11" height="51" fill="url(#skirt-athena)"/>
+      <rect x="325" y="373" width="11" height="51" fill="url(#skirt-athena)"/>
+      <rect x="94" y="373" width="3.6" height="51" fill="#ffffff" opacity=".22"/>
+      <rect x="325" y="373" width="3.6" height="51" fill="#ffffff" opacity=".22"/>
+      <rect x="108" y="404" width="214" height="4" rx="2" fill="#a86f3e" opacity=".22"/>
+    </g>
+
+        <g class="monitor">
+          <rect x="84" y="250" width="62" height="76" rx="6" fill="#413e56"/>
+          <rect x="87.5" y="253.5" width="55" height="69" rx="4" fill="url(#screen-athena)"/>
+          <g class="screen-flicker"><rect x="94" y="270" width="42" height="4.2" rx="2.1" fill="#7c6bd6" opacity="0.44"/><rect x="94" y="279.5" width="27" height="4.2" rx="2.1" fill="#7c6bd6" opacity="0.39"/><rect x="94" y="289" width="42" height="4.2" rx="2.1" fill="#7c6bd6" opacity="0.34"/><rect x="94" y="298.5" width="27" height="4.2" rx="2.1" fill="#7c6bd6" opacity="0.29"/><rect x="94" y="261" width="20" height="3.4" rx="1.7" fill="#57489f" opacity=".55"/><circle cx="132" cy="262" r="3" fill="#7c6bd6" opacity=".4"/></g>
+          <rect x="87.5" y="253.5" width="55" height="69" rx="4" fill="#ffffff" opacity=".3"/>
+          <rect x="87" y="252.5" width="56" height="4.4" rx="2.2" fill="#ffffff" opacity=".3"/>
+          <rect x="107" y="326" width="16" height="4" fill="#3a3750" opacity=".5"/>
+        </g>
+        <g class="monitor">
+          <rect x="152" y="250" width="62" height="76" rx="6" fill="#413e56"/>
+          <rect x="155.5" y="253.5" width="55" height="69" rx="4" fill="url(#screen-athena)"/>
+          <g class="screen-flicker"><rect x="162" y="294" width="6" height="10" rx="1.8" fill="#7c6bd6" opacity="0.3"/><rect x="171.5" y="284" width="6" height="20" rx="1.8" fill="#7c6bd6" opacity="0.4"/><rect x="181" y="274" width="6" height="30" rx="1.8" fill="#7c6bd6" opacity="0.5"/><rect x="190.5" y="294" width="6" height="10" rx="1.8" fill="#7c6bd6" opacity="0.6"/><rect x="200" y="284" width="6" height="20" rx="1.8" fill="#7c6bd6" opacity="0.7"/><path d="M160 280 H206" stroke="#57489f" stroke-width="1.4" opacity=".22"/></g>
+          <rect x="155.5" y="253.5" width="55" height="69" rx="4" fill="#ffffff" opacity=".3"/>
+          <rect x="155" y="252.5" width="56" height="4.4" rx="2.2" fill="#ffffff" opacity=".3"/>
+          <rect x="175" y="326" width="16" height="4" fill="#3a3750" opacity=".5"/>
+        </g>
+
+    <g class="mstand">
+      <rect x="233.5" y="321" width="11" height="22" fill="#cdc4b5"/>
+      <ellipse cx="239" cy="343" rx="26" ry="4.8" fill="#cdc4b5"/>
+      <ellipse cx="239" cy="342" rx="26" ry="3.6" fill="#ffffff" opacity=".4"/>
+    </g>
+
+    <g class="keyboard">
+      <rect x="223" y="325" width="90" height="12" rx="4.5" fill="#faf6ee"
+            stroke="#a86f3e" stroke-opacity=".2"/>
+      <rect x="228" y="328.4" width="4.6" height="2.8" rx="1.2" fill="#a86f3e" opacity=".2"/><rect x="234.6" y="328.4" width="4.6" height="2.8" rx="1.2" fill="#a86f3e" opacity=".2"/><rect x="241.2" y="328.4" width="4.6" height="2.8" rx="1.2" fill="#a86f3e" opacity=".2"/><rect x="247.8" y="328.4" width="4.6" height="2.8" rx="1.2" fill="#a86f3e" opacity=".2"/><rect x="254.4" y="328.4" width="4.6" height="2.8" rx="1.2" fill="#a86f3e" opacity=".2"/><rect x="261" y="328.4" width="4.6" height="2.8" rx="1.2" fill="#a86f3e" opacity=".2"/><rect x="267.6" y="328.4" width="4.6" height="2.8" rx="1.2" fill="#a86f3e" opacity=".2"/><rect x="274.2" y="328.4" width="4.6" height="2.8" rx="1.2" fill="#a86f3e" opacity=".2"/><rect x="280.8" y="328.4" width="4.6" height="2.8" rx="1.2" fill="#a86f3e" opacity=".2"/><rect x="287.4" y="328.4" width="4.6" height="2.8" rx="1.2" fill="#a86f3e" opacity=".2"/><rect x="294" y="328.4" width="4.6" height="2.8" rx="1.2" fill="#a86f3e" opacity=".2"/><rect x="300.6" y="328.4" width="4.6" height="2.8" rx="1.2" fill="#a86f3e" opacity=".2"/>
+      <rect x="256" y="333" width="24" height="2.4" rx="1.2" fill="#a86f3e" opacity=".16"/>
+    </g>
+
+    <g class="cal">
+      <path d="M306 301 h38 v40 h-38 z" fill="#ffffff" stroke="#a86f3e" stroke-opacity=".18"/>
+      <rect x="306" y="301" width="38" height="9" fill="#7c6bd6" opacity=".8"/>
+      <g opacity=".5">
+        <circle cx="313" cy="316" r="2" fill="#57489f"/><circle cx="321.4" cy="316" r="2" fill="#57489f"/><circle cx="329.8" cy="316" r="2" fill="#57489f"/><circle cx="338.2" cy="316" r="2" fill="#57489f"/><circle cx="313" cy="324" r="2" fill="#57489f"/><circle cx="321.4" cy="324" r="2" fill="#57489f"/><circle cx="329.8" cy="324" r="2" fill="#57489f"/><circle cx="338.2" cy="324" r="2" fill="#57489f"/>
+      </g>
+      <circle cx="316" cy="324" r="2.8" fill="#7c6bd6"/>
+      <path d="M306 341 h38 l4.5 6 h-47 z" fill="#f1c99c" opacity=".85"/>
+    </g>
+
+    <g class="mug">
+      <path d="M210 328 q 7.5 0 7.5 6.5 t -7.5 6.5" stroke="#7c6bd6" stroke-width="2.4" fill="none"/>
+      <rect x="196" y="322" width="15" height="20" rx="4.5" fill="#7c6bd6" opacity=".92"/>
+      <rect x="196" y="322" width="6" height="20" rx="3" fill="#ffffff" opacity=".24"/>
+      <ellipse cx="203.5" cy="323" rx="7.5" ry="2.6" fill="#ffffff" opacity=".6"/>
+      <path class="steam" d="M200 317 q 3.4 -6 0 -12" stroke="#ffffff" stroke-width="2"
+            fill="none" opacity=".55" stroke-linecap="round"/>
+      <path class="steam" d="M207 319 q 3.4 -6 0 -12" stroke="#ffffff" stroke-width="2"
+            fill="none" opacity=".4" stroke-linecap="round"/>
+    </g>
+
+    <g class="hands">
+      <circle cx="237" cy="329" r="8.6" fill="#bbaafa"/>
+      <circle cx="299" cy="329" r="8.6" fill="#bbaafa"/>
+      <circle cx="237" cy="329" r="8.6" fill="#8674e0" opacity=".2"/>
+      <circle cx="299" cy="329" r="8.6" fill="#8674e0" opacity=".2"/>
+      <path d="M233 327 q 4 -4.6 8 0" stroke="#6a57c9" stroke-width="1.5" fill="none" opacity=".28"/>
+      <path d="M295 327 q 4 -4.6 8 0" stroke="#6a57c9" stroke-width="1.5" fill="none" opacity=".28"/>
+    </g>
+
+      </g>
+      <rect class="hit" x="0" y="22" width="400" height="538" fill="#ffffff" fill-opacity="0" pointer-events="all"/>
+    </g>
+  </g>
+  
+  <g class="room" data-room="chatgpt" id="room-chatgpt" aria-label="ChatGPT 집무실">
+    <g transform="translate(400 0)">
+      <clipPath id="clip-chatgpt"><rect x="0" y="22" width="400" height="538"/></clipPath>
+      <g clip-path="url(#clip-chatgpt)">
+
+
+    <rect x="0" y="22" width="400" height="402" fill="url(#wall-chatgpt)"/>
+    <rect x="0" y="22" width="400" height="402" fill="url(#stripe-chatgpt)" opacity=".5"/>
+    <rect x="0" y="22" width="400" height="60" fill="#ffffff" opacity=".16"/>
+    <rect x="0" y="408" width="400" height="16" fill="#fdfaf5" opacity=".95"/>
+    <rect x="0" y="406.6" width="400" height="1.8" fill="#a46d3c" opacity=".14"/>
+    <rect x="0" y="424" width="400" height="136" fill="url(#floor-chatgpt)"/>
+    <rect x="0" y="424" width="400" height="18" fill="#a46d3c" opacity=".13"/>
+    <path d="M0 434 H400" stroke="#a46d3c" stroke-width="1.3" opacity="0.15"/><path d="M0 450 H400" stroke="#a46d3c" stroke-width="1.3" opacity="0.13"/><path d="M0 470 H400" stroke="#a46d3c" stroke-width="1.3" opacity="0.11"/><path d="M0 496 H400" stroke="#a46d3c" stroke-width="1.3" opacity="0.09"/><path d="M0 528 H400" stroke="#a46d3c" stroke-width="1.3" opacity="0.07"/><path d="M120 436 L108 560" stroke="#a46d3c" stroke-width="1.1" opacity=".09"/><path d="M202 436 L196 560" stroke="#a46d3c" stroke-width="1.1" opacity=".09"/><path d="M284 436 L284 560" stroke="#a46d3c" stroke-width="1.1" opacity=".09"/><path d="M366 436 L372 560" stroke="#a46d3c" stroke-width="1.1" opacity=".09"/>
+<circle cx="196" cy="96" r="130" fill="url(#glow-chatgpt)" opacity=".18"/>
+
+    <g class="rug">
+      <path d="M96 468 H304 L336 530 Q339 538 328 538
+               H72 Q61 538 64 530 Z" fill="url(#rug-chatgpt)" stroke="#c0dbcb" stroke-width="1.4"/>
+      <path d="M104 474 H296 L323 527 Q325 532 318 532
+               H82 Q75 532 77 527 Z" fill="none" stroke="#ffffff" stroke-width="2.6" opacity=".75"/>
+      <path d="M126 485 H274 L292 519 H108 Z" fill="#ffffff" opacity=".22"/>
+      <path d="M150 502 l 5 5 -5 5 -5 -5 z" fill="#c0dbcb" opacity=".55"/><path d="M200 502 l 5 5 -5 5 -5 -5 z" fill="#c0dbcb" opacity=".55"/><path d="M250 502 l 5 5 -5 5 -5 -5 z" fill="#c0dbcb" opacity=".55"/>
+    </g>
+
+    <g class="window" transform="translate(62 58)">
+      <path d="M-7 47.0 A52.0 52.0 0 0 1 97 47.0 L97 145 L-7 145 Z" fill="#ffffff" opacity=".98"/>
+      <path d="M-7 47.0 A52.0 52.0 0 0 1 97 47.0 L97 145 L-7 145 Z" fill="none" stroke="#a46d3c" stroke-opacity=".1" stroke-width="1"/>
+      <g transform="translate(0 9)">
+        <path d="M0 45.0 A45.0 45.0 0 0 1 90 45.0 L90 138 L0 138 Z" fill="url(#sky-chatgpt)"/>
+        <clipPath id="skyclip-chatgpt"><path d="M0 45.0 A45.0 45.0 0 0 1 90 45.0 L90 138 L0 138 Z"/></clipPath>
+        <g clip-path="url(#skyclip-chatgpt)">
+          <circle cx="27" cy="29.7" r="11.7" fill="#fff6d6" opacity=".95"/>
+          <ellipse cx="66.6" cy="53.1" rx="13.5" ry="6.3" fill="#ffffff" opacity=".9"/>
+          <ellipse cx="57.6" cy="49.5" rx="9.9" ry="4.95" fill="#ffffff" opacity=".9"/>
+          <path d="M-4 116 Q21.6 80 46.8 110
+                   T94 104 L94 148 L-4 148 Z" fill="#bbd8be" opacity=".92"/>
+          <path d="M-4 130 Q28.8 100 57.6 126
+                   T94 122 L94 148 L-4 148 Z" fill="#9cc5a4" opacity=".85"/>
+          <rect x="-4" y="-4" width="98" height="10" fill="#a46d3c" opacity=".1"/>
+        </g>
+        <path d="M45 0 L45 138" stroke="#ffffff" stroke-width="3.4"/>
+        <path d="M0 51 H90" stroke="#ffffff" stroke-width="3.4"/>
+        <path d="M6 4 L6 130" stroke="#ffffff" stroke-width="4.4" opacity=".25"/>
+      </g>
+      
+      <g class="sill-props">
+        <path d="M64 136 l -2 -13 q 8 -3 16 0 l -2 13 z" fill="#e2b48d"/>
+        <path d="M72 123 q -6 -14 -2 -22" stroke="#52966f" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+        <ellipse cx="69" cy="100" rx="6.4" ry="3.6" fill="#7aba93" transform="rotate(-38 69 100)"/>
+        <ellipse cx="77" cy="104" rx="5.6" ry="3.2" fill="#7aba93" transform="rotate(34 77 104)"/>
+        <ellipse cx="73" cy="98" rx="4" ry="5" fill="#52966f" opacity=".9"/>
+        <rect x="9" y="126" width="26" height="4" rx="1.6" fill="#2f8f6b" opacity=".35"/>
+        <rect x="11" y="122" width="22" height="4" rx="1.6" fill="#1e6a4d" opacity=".28"/>
+      </g>
+      <rect x="-18" y="140" width="126" height="8" rx="4" fill="#ffffff" opacity=".99"/>
+      <rect x="-18" y="148" width="126" height="2.6" rx="1.3" fill="#a46d3c" opacity=".15"/>
+    </g>
+
+    <g class="pendant">
+      <path d="M208 20 V44" stroke="#b8aa94" stroke-width="2"/>
+      <path d="M182 76 L197.6 44 H218.4 L234 76 Z"
+            fill="#d8ebe1" stroke="#2f8f6b" stroke-width="1.1" stroke-opacity=".38"/>
+      <path d="M197.6 44 H218.4 L234 76 H213.2 Z"
+            fill="#ffffff" opacity=".42"/>
+      <ellipse cx="208" cy="76" rx="26" ry="4.8" fill="#ffe7b2" opacity=".97"/>
+      <circle class="lamp-glow" cx="208" cy="106" r="62" fill="url(#glow-chatgpt)" opacity="0"/>
+    </g>
+
+    <g class="wallboard">
+      <rect x="268" y="100" width="76" height="68" rx="3" fill="#ffffff" stroke="#bfdacb" stroke-width="3.2"/><rect x="281" y="152" width="8.4" height="10" rx="2" fill="#2f8f6b" opacity="0.32"/><rect x="294" y="138" width="8.4" height="24" rx="2" fill="#2f8f6b" opacity="0.41"/><rect x="307" y="124" width="8.4" height="38" rx="2" fill="#2f8f6b" opacity="0.5"/><rect x="320" y="152" width="8.4" height="10" rx="2" fill="#2f8f6b" opacity="0.59"/><rect x="333" y="138" width="8.4" height="24" rx="2" fill="#2f8f6b" opacity="0.68"/><path d="M279 150 H333" stroke="#1e6a4d" stroke-width="1.6" opacity=".3"/>
+      <circle cx="306" cy="102" r="2.8" fill="#bfdacb"/>
+    </g>
+
+    <g class="lamp-stand">
+      <ellipse cx="372" cy="427" rx="20" ry="5.6" fill="#a46d3c" opacity=".22"/>
+      <path d="M357 422 q 15 -7 30 0 v 5 q -15 5 -30 0 z" fill="#1e6a4d" opacity=".55"/>
+      <rect x="369" y="216" width="6" height="210" fill="#cbbca5"/>
+      <rect x="369" y="216" width="2" height="210" fill="#ffffff" opacity=".55"/>
+      <path d="M343 220 L357 172 Q372 165 387 172 L401 220 Z"
+            fill="#fffdf7" stroke="#2f8f6b" stroke-width="1.1" stroke-opacity=".45"/>
+      <path d="M357 172 Q372 165 387 172 L392 190 H352 Z" fill="#ffe7b2" opacity=".55"/>
+      <ellipse cx="372" cy="220" rx="29" ry="5.2" fill="#ffe7b2" opacity=".95"/>
+      <circle class="lamp-glow" cx="372" cy="226" r="58" fill="url(#glow-chatgpt)" opacity="0"/>
+    </g>
+
+    <g class="plant" transform="translate(44 454) scale(0.86)">
+      <ellipse cx="2" cy="4" rx="26" ry="6" fill="#a46d3c" opacity=".18"/>
+      <path d="M-14 0 L-18 -32 Q0 -36 18 -32 L14 0 Q0 4 -14 0 Z" fill="#e2b48d"/>
+      <path d="M-14 0 L-18 -32 Q-6 -35 -3 -34 L-3 0 Q0 4 -14 0 Z" fill="#ffffff" opacity=".2"/>
+      <rect x="-19" y="-36" width="38" height="6" rx="3" fill="#c89368"/>
+      <g class="leaves">
+        <path d="M0 -34 C-4 -64 -14 -78 -26 -88" stroke="#52966f" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        <path d="M0 -34 C3 -70 10 -88 22 -98" stroke="#52966f" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        <path d="M0 -34 C0 -58 1 -74 2 -86" stroke="#52966f" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <ellipse cx="-27" cy="-90" rx="13" ry="7.4" fill="#7aba93" transform="rotate(-34 -27 -90)"/>
+        <ellipse cx="-18" cy="-72" rx="11" ry="6.4" fill="#52966f" opacity=".92" transform="rotate(-48 -18 -72)"/>
+        <ellipse cx="23" cy="-100" rx="13" ry="7.4" fill="#7aba93" transform="rotate(32 23 -100)"/>
+        <ellipse cx="15" cy="-78" rx="10.5" ry="6" fill="#52966f" opacity=".92" transform="rotate(48 15 -78)"/>
+        <ellipse cx="2" cy="-88" rx="8.4" ry="11" fill="#7aba93" opacity=".96"/>
+      </g>
+    </g>
+
+    <g class="floor-books">
+      <ellipse cx="364" cy="460" rx="20" ry="4" fill="#a46d3c" opacity=".12"/>
+      <rect x="348" y="454" width="34" height="6" rx="1.8" fill="#2f8f6b" opacity=".55"/>
+      <rect x="350" y="448" width="31" height="6" rx="1.8" fill="#1e6a4d" opacity=".45"/>
+      <rect x="352" y="442" width="27" height="6" rx="1.8" fill="#52966f" opacity=".4"/>
+    </g>
+
+    <g class="chair">
+      <rect x="210" y="208" width="116" height="143" rx="50" fill="#2f8f6b" opacity=".14"/>
+      <rect x="214" y="211" width="108" height="140" rx="46" fill="#bfdacb"/>
+      <rect x="218" y="212" width="100" height="139" rx="44" fill="url(#chair-chatgpt)"/>
+      <path d="M268 218 v131" stroke="#bfdacb" stroke-width="1.6" opacity=".55"/>
+      <path d="M238 222 q 30 -8 60 0" stroke="#ffffff" stroke-width="2" fill="none" opacity=".35"/>
+      <rect x="218" y="212" width="9" height="139" rx="4.5" fill="#ffffff" opacity=".4"/>
+    </g>
+
+    <g class="char">
+      <rect x="224" y="264" width="88" height="89" rx="34" fill="url(#body-chatgpt)"/>
+      <rect x="224" y="264" width="88" height="89" rx="34" fill="#37a079" opacity=".22"/>
+      <path d="M244 284 q 24 12 48 0" stroke="#ffffff" stroke-width="2.2" fill="none" opacity=".3"/>
+      <circle cx="268" cy="238" r="36" fill="url(#body-chatgpt)"/>
+      <circle cx="268" cy="238" r="36" fill="#8cd6b8" opacity=".45"/>
+      <ellipse cx="255" cy="220" rx="11" ry="7" fill="#ffffff" opacity=".34"
+               transform="rotate(-24 255 220)"/>
+      <ellipse cx="246" cy="254" rx="7.4" ry="4.4" fill="#f79ab6" opacity=".4"/>
+      <ellipse cx="290" cy="254" rx="7.4" ry="4.4" fill="#f79ab6" opacity=".4"/>
+      <ellipse cx="255" cy="239" rx="7.4" ry="9.6" fill="#ffffff"/><circle cx="255" cy="240.8" r="4.2" fill="#2c2a3f"/><circle cx="256.5" cy="238.8" r="1.4" fill="#ffffff"/><ellipse cx="281" cy="239" rx="7.4" ry="9.6" fill="#ffffff"/><circle cx="281" cy="240.8" r="4.2" fill="#2c2a3f"/><circle cx="282.5" cy="238.8" r="1.4" fill="#ffffff"/>
+      <path d="M262.5 254 q 5.5 6 11 0" stroke="#2c2a3f" stroke-width="2.3"
+            fill="none" stroke-linecap="round"/>
+      
+    <g class="sparkle" opacity=".9">
+      <path d="M270 170 L272.4 175.6 L278 178 L272.4 180.4
+               L270 186 L267.6 180.4 L262 178 L267.6 175.6 Z"
+            fill="#2f8f6b" opacity=".85"/>
+    </g>
+    <g class="bowtie">
+      <path d="M266 272 l -9 -5 v 10 z" fill="#1e6a4d"/>
+      <path d="M270 272 l 9 -5 v 10 z" fill="#1e6a4d"/>
+      <circle cx="268" cy="272" r="2.6" fill="#2f8f6b"/>
+    </g>
+    </g>
+<ellipse cx="215" cy="428" rx="132" ry="9" fill="#5a3d22" opacity=".18" filter="url(#softBlur)"/>
+
+    <g class="desk">
+      <ellipse cx="215" cy="426" rx="147" ry="10" fill="#a46d3c" opacity=".07"/>
+      <rect x="90" y="348" width="250" height="16" rx="2" fill="#a46d3c" opacity=".13"/>
+      <rect x="78" y="345" width="274" height="14" rx="5.5" fill="url(#desk-chatgpt)"/>
+      <rect x="81" y="345" width="268" height="4" rx="2" fill="#ffffff" opacity=".5"/>
+      <rect x="78" y="359" width="274" height="3" fill="#a46d3c" opacity=".26"/>
+      <rect x="84" y="362" width="262" height="11" rx="1.5" fill="url(#skirt-chatgpt)" opacity=".88"/>
+      <rect x="84" y="362" width="262" height="2.2" fill="#ffffff" opacity=".13"/>
+      <rect x="94" y="373" width="11" height="51" fill="url(#skirt-chatgpt)"/>
+      <rect x="325" y="373" width="11" height="51" fill="url(#skirt-chatgpt)"/>
+      <rect x="94" y="373" width="3.6" height="51" fill="#ffffff" opacity=".22"/>
+      <rect x="325" y="373" width="3.6" height="51" fill="#ffffff" opacity=".22"/>
+      <rect x="108" y="404" width="214" height="4" rx="2" fill="#a46d3c" opacity=".22"/>
+    </g>
+
+    <g class="laptop">
+      <path d="M223 335 L230 311 H294 L301 335 Z"
+            fill="#4a475f"/>
+      <path d="M232 333 L236 314 H288 L292 333 Z"
+            fill="url(#screen-chatgpt)"/>
+      <g class="screen-flicker">
+        <rect x="240" y="319" width="40" height="3.4" rx="1.7" fill="#2f8f6b" opacity=".5"/>
+        <rect x="240" y="325" width="30" height="3.4" rx="1.7" fill="#2f8f6b" opacity=".34"/>
+        <rect x="240" y="331" width="20" height="3.4" rx="1.7" fill="#1e6a4d" opacity=".26"/>
+      </g>
+      <path d="M217 335 H307 L303 339 H221 Z"
+            fill="#dbd4c6"/>
+      <rect x="254" y="336" width="16" height="2.4" rx="1.2" fill="#b8b0a2"/>
+    </g>
+
+    <g class="paper" transform="rotate(-6 123 319)">
+      <rect x="96" y="301" width="54" height="36" rx="2.6" fill="#ffffff"/>
+      <rect x="96" y="301" width="54" height="36" rx="2.6" fill="none" stroke="#a46d3c" stroke-opacity=".16"/>
+      <rect x="103" y="307" width="24" height="2.8" rx="1.4" fill="#1e6a4d" opacity=".5"/>
+      <rect x="103" y="313" width="15" height="2.2" rx="1.1" fill="#2f8f6b" opacity=".28"/>
+      <rect x="103" y="324" width="7" height="7" rx="1.4" fill="#2f8f6b" opacity=".45"/>
+      <rect x="113" y="320" width="7" height="11" rx="1.4" fill="#2f8f6b" opacity=".6"/>
+      <rect x="123" y="316" width="7" height="15" rx="1.4" fill="#1e6a4d" opacity=".5"/>
+      <rect x="134" y="322" width="7" height="9" rx="1.4" fill="#2f8f6b" opacity=".35"/>
+    </g>
+
+    <g class="stack">
+      <rect x="308" y="332" width="42" height="5.4" rx="1.8" fill="#ffffff" stroke="#a46d3c" stroke-opacity=".14"/>
+      <rect x="310" y="327.6" width="42" height="5.4" rx="1.8" fill="#fffdf8" stroke="#a46d3c" stroke-opacity=".14"/>
+      <rect x="309" y="323.2" width="42" height="5.4" rx="1.8" fill="#ffffff" stroke="#a46d3c" stroke-opacity=".14"/>
+      <rect x="315" y="324.4" width="19" height="2" rx="1" fill="#2f8f6b" opacity=".3"/>
+    </g>
+
+    <g class="mug">
+      <path d="M200 328 q 7.5 0 7.5 6.5 t -7.5 6.5" stroke="#2f8f6b" stroke-width="2.4" fill="none"/>
+      <rect x="186" y="322" width="15" height="20" rx="4.5" fill="#2f8f6b" opacity=".92"/>
+      <rect x="186" y="322" width="6" height="20" rx="3" fill="#ffffff" opacity=".24"/>
+      <ellipse cx="193.5" cy="323" rx="7.5" ry="2.6" fill="#ffffff" opacity=".6"/>
+      <path class="steam" d="M190 317 q 3.4 -6 0 -12" stroke="#ffffff" stroke-width="2"
+            fill="none" opacity=".55" stroke-linecap="round"/>
+      <path class="steam" d="M197 319 q 3.4 -6 0 -12" stroke="#ffffff" stroke-width="2"
+            fill="none" opacity=".4" stroke-linecap="round"/>
+    </g>
+
+    <g class="hands">
+      <circle cx="237" cy="329" r="8.6" fill="#8cd6b8"/>
+      <circle cx="299" cy="329" r="8.6" fill="#8cd6b8"/>
+      <circle cx="237" cy="329" r="8.6" fill="#37a079" opacity=".2"/>
+      <circle cx="299" cy="329" r="8.6" fill="#37a079" opacity=".2"/>
+      <path d="M233 327 q 4 -4.6 8 0" stroke="#217a59" stroke-width="1.5" fill="none" opacity=".28"/>
+      <path d="M295 327 q 4 -4.6 8 0" stroke="#217a59" stroke-width="1.5" fill="none" opacity=".28"/>
+    </g>
+
+      </g>
+      <rect class="hit" x="0" y="22" width="400" height="538" fill="#ffffff" fill-opacity="0" pointer-events="all"/>
+    </g>
+  </g>
+  
+  <g class="room" data-room="suno" id="room-suno" aria-label="Suno 집무실">
+    <g transform="translate(800 0)">
+      <clipPath id="clip-suno"><rect x="0" y="22" width="400" height="538"/></clipPath>
+      <g clip-path="url(#clip-suno)">
+
+
+    <rect x="0" y="22" width="400" height="402" fill="url(#wall-suno)"/>
+    <rect x="0" y="22" width="400" height="402" fill="url(#stripe-suno)" opacity=".5"/>
+    <rect x="0" y="22" width="400" height="60" fill="#ffffff" opacity=".16"/>
+    <rect x="0" y="408" width="400" height="16" fill="#fdfaf5" opacity=".95"/>
+    <rect x="0" y="406.6" width="400" height="1.8" fill="#9d6231" opacity=".14"/>
+    <rect x="0" y="424" width="400" height="136" fill="url(#floor-suno)"/>
+    <rect x="0" y="424" width="400" height="18" fill="#9d6231" opacity=".13"/>
+    <path d="M0 434 H400" stroke="#9d6231" stroke-width="1.3" opacity="0.15"/><path d="M0 450 H400" stroke="#9d6231" stroke-width="1.3" opacity="0.13"/><path d="M0 470 H400" stroke="#9d6231" stroke-width="1.3" opacity="0.11"/><path d="M0 496 H400" stroke="#9d6231" stroke-width="1.3" opacity="0.09"/><path d="M0 528 H400" stroke="#9d6231" stroke-width="1.3" opacity="0.07"/><path d="M120 436 L108 560" stroke="#9d6231" stroke-width="1.1" opacity=".09"/><path d="M202 436 L196 560" stroke="#9d6231" stroke-width="1.1" opacity=".09"/><path d="M284 436 L284 560" stroke="#9d6231" stroke-width="1.1" opacity=".09"/><path d="M366 436 L372 560" stroke="#9d6231" stroke-width="1.1" opacity=".09"/>
+<circle cx="206" cy="92" r="128" fill="url(#glow-suno)" opacity=".2"/>
+
+    <g class="rug">
+      <path d="M96 468 H304 L336 530 Q339 538 328 538
+               H72 Q61 538 64 530 Z" fill="url(#rug-suno)" stroke="#e7c99c" stroke-width="1.4"/>
+      <path d="M104 474 H296 L323 527 Q325 532 318 532
+               H82 Q75 532 77 527 Z" fill="none" stroke="#ffffff" stroke-width="2.6" opacity=".75"/>
+      <path d="M126 485 H274 L292 519 H108 Z" fill="#ffffff" opacity=".22"/>
+      <path d="M150 502 l 5 5 -5 5 -5 -5 z" fill="#e7c99c" opacity=".55"/><path d="M200 502 l 5 5 -5 5 -5 -5 z" fill="#e7c99c" opacity=".55"/><path d="M250 502 l 5 5 -5 5 -5 -5 z" fill="#e7c99c" opacity=".55"/>
+    </g>
+
+    <g class="window" transform="translate(64 58)">
+      <path d="M-7 44.0 A49.0 49.0 0 0 1 91 44.0 L91 139 L-7 139 Z" fill="#ffffff" opacity=".98"/>
+      <path d="M-7 44.0 A49.0 49.0 0 0 1 91 44.0 L91 139 L-7 139 Z" fill="none" stroke="#9d6231" stroke-opacity=".1" stroke-width="1"/>
+      <g transform="translate(0 9)">
+        <path d="M0 42.0 A42.0 42.0 0 0 1 84 42.0 L84 132 L0 132 Z" fill="url(#sky-suno)"/>
+        <clipPath id="skyclip-suno"><path d="M0 42.0 A42.0 42.0 0 0 1 84 42.0 L84 132 L0 132 Z"/></clipPath>
+        <g clip-path="url(#skyclip-suno)">
+          <circle cx="25.2" cy="27.72" r="10.92" fill="#fff6d6" opacity=".95"/>
+          <ellipse cx="62.16" cy="49.56" rx="12.6" ry="5.88" fill="#ffffff" opacity=".9"/>
+          <ellipse cx="53.76" cy="46.2" rx="9.24" ry="4.62" fill="#ffffff" opacity=".9"/>
+          <path d="M-4 110 Q20.16 74 43.68 104
+                   T88 98 L88 142 L-4 142 Z" fill="#dfc79c" opacity=".92"/>
+          <path d="M-4 124 Q26.88 94 53.76 120
+                   T88 116 L88 142 L-4 142 Z" fill="#c7ab80" opacity=".85"/>
+          <rect x="-4" y="-4" width="92" height="10" fill="#9d6231" opacity=".1"/>
+        </g>
+        <path d="M42 0 L42 132" stroke="#ffffff" stroke-width="3.4"/>
+        <path d="M0 48 H84" stroke="#ffffff" stroke-width="3.4"/>
+        <path d="M6 4 L6 124" stroke="#ffffff" stroke-width="4.4" opacity=".25"/>
+      </g>
+      
+      <g class="sill-props">
+        <path d="M58 130 l -2 -13 q 8 -3 16 0 l -2 13 z" fill="#dc9d72"/>
+        <path d="M66 117 q -6 -14 -2 -22" stroke="#649f6b" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+        <ellipse cx="63" cy="94" rx="6.4" ry="3.6" fill="#8cbf8b" transform="rotate(-38 63 94)"/>
+        <ellipse cx="71" cy="98" rx="5.6" ry="3.2" fill="#8cbf8b" transform="rotate(34 71 98)"/>
+        <ellipse cx="67" cy="92" rx="4" ry="5" fill="#649f6b" opacity=".9"/>
+        <rect x="9" y="120" width="26" height="4" rx="1.6" fill="#bf7a33" opacity=".35"/>
+        <rect x="11" y="116" width="22" height="4" rx="1.6" fill="#8d531c" opacity=".28"/>
+      </g>
+      <rect x="-18" y="134" width="120" height="8" rx="4" fill="#ffffff" opacity=".99"/>
+      <rect x="-18" y="142" width="120" height="2.6" rx="1.3" fill="#9d6231" opacity=".15"/>
+    </g>
+
+    <g class="pendant">
+      <path d="M206 20 V42" stroke="#b8aa94" stroke-width="2"/>
+      <path d="M180 74 L195.6 42 H216.4 L232 74 Z"
+            fill="#f2ddc0" stroke="#bf7a33" stroke-width="1.1" stroke-opacity=".38"/>
+      <path d="M195.6 42 H216.4 L232 74 H211.2 Z"
+            fill="#ffffff" opacity=".42"/>
+      <ellipse cx="206" cy="74" rx="26" ry="4.8" fill="#ffdc93" opacity=".97"/>
+      <circle class="lamp-glow" cx="206" cy="104" r="62" fill="url(#glow-suno)" opacity="0"/>
+    </g>
+<g class="acoustic"><rect x="292" y="148" width="27" height="27" rx="7" fill="#c98a4e" opacity="0.34" stroke="#9d6231" stroke-opacity=".18"/><path d="M296 161.5 h19" stroke="#9d6231" stroke-opacity=".12" stroke-width="1.4"/><rect x="325" y="148" width="27" height="27" rx="7" fill="#c98a4e" opacity="0.43" stroke="#9d6231" stroke-opacity=".18"/><path d="M329 161.5 h19" stroke="#9d6231" stroke-opacity=".12" stroke-width="1.4"/><rect x="292" y="181" width="27" height="27" rx="7" fill="#c98a4e" opacity="0.43" stroke="#9d6231" stroke-opacity=".18"/><path d="M296 194.5 h19" stroke="#9d6231" stroke-opacity=".12" stroke-width="1.4"/><rect x="325" y="181" width="27" height="27" rx="7" fill="#c98a4e" opacity="0.52" stroke="#9d6231" stroke-opacity=".18"/><path d="M329 194.5 h19" stroke="#9d6231" stroke-opacity=".12" stroke-width="1.4"/></g>
+
+    <g class="guitar" transform="translate(48 426) rotate(-8) scale(.82)">
+      <ellipse cx="0" cy="2" rx="26" ry="5" fill="#9d6231" opacity=".16"/>
+      <rect x="-3" y="-150" width="6" height="98" fill="#9d6231" opacity=".85"/>
+      <rect x="-3" y="-150" width="2.2" height="98" fill="#ffffff" opacity=".28"/>
+      <path d="M-8.5 -162 q 8.5 -7 17 0 v 14 h -17 z" fill="#9d6231"/>
+      <ellipse cx="0" cy="-24" rx="24" ry="27" fill="#c98a4e"/>
+      <ellipse cx="0" cy="-24" rx="24" ry="27" fill="none" stroke="#9d6231" stroke-opacity=".28"/>
+      <ellipse cx="0" cy="-62" rx="17.5" ry="20" fill="#c98a4e"/>
+      <ellipse cx="0" cy="-62" rx="17.5" ry="20" fill="none" stroke="#9d6231" stroke-opacity=".24"/>
+      <path d="M-18 -38 q 18 -15 36 0" stroke="#ffffff" stroke-width="1.8" fill="none" opacity=".32"/>
+      <ellipse cx="0" cy="-29" rx="8.2" ry="8.8" fill="#4a3524" opacity=".45"/>
+      <ellipse cx="0" cy="-29" rx="4.2" ry="4.6" fill="#f0c08a" opacity=".45"/>
+      <ellipse cx="0" cy="-61" rx="5.6" ry="6.6" fill="#4a3524" opacity=".32"/>
+      <rect x="-8.4" y="-50" width="16.8" height="3.4" rx="1.7" fill="#4a3524" opacity=".3"/>
+      <path d="M-2.6 -150 V-18 M2.6 -150 V-18" stroke="#8f7a5f" stroke-width=".7" opacity=".45"/>
+    </g>
+
+    <g class="plant" transform="translate(370 454) scale(0.86)">
+      <ellipse cx="2" cy="4" rx="26" ry="6" fill="#9d6231" opacity=".18"/>
+      <path d="M-14 0 L-18 -32 Q0 -36 18 -32 L14 0 Q0 4 -14 0 Z" fill="#dc9d72"/>
+      <path d="M-14 0 L-18 -32 Q-6 -35 -3 -34 L-3 0 Q0 4 -14 0 Z" fill="#ffffff" opacity=".2"/>
+      <rect x="-19" y="-36" width="38" height="6" rx="3" fill="#bf8157"/>
+      <g class="leaves">
+        <path d="M0 -34 C-4 -64 -14 -78 -26 -88" stroke="#649f6b" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        <path d="M0 -34 C3 -70 10 -88 22 -98" stroke="#649f6b" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        <path d="M0 -34 C0 -58 1 -74 2 -86" stroke="#649f6b" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <ellipse cx="-27" cy="-90" rx="13" ry="7.4" fill="#8cbf8b" transform="rotate(-34 -27 -90)"/>
+        <ellipse cx="-18" cy="-72" rx="11" ry="6.4" fill="#649f6b" opacity=".92" transform="rotate(-48 -18 -72)"/>
+        <ellipse cx="23" cy="-100" rx="13" ry="7.4" fill="#8cbf8b" transform="rotate(32 23 -100)"/>
+        <ellipse cx="15" cy="-78" rx="10.5" ry="6" fill="#649f6b" opacity=".92" transform="rotate(48 15 -78)"/>
+        <ellipse cx="2" cy="-88" rx="8.4" ry="11" fill="#8cbf8b" opacity=".96"/>
+      </g>
+    </g>
+
+    <g class="chair">
+      <rect x="210" y="208" width="116" height="143" rx="50" fill="#bf7a33" opacity=".14"/>
+      <rect x="214" y="211" width="108" height="140" rx="46" fill="#ddc09a"/>
+      <rect x="218" y="212" width="100" height="139" rx="44" fill="url(#chair-suno)"/>
+      <path d="M268 218 v131" stroke="#ddc09a" stroke-width="1.6" opacity=".55"/>
+      <path d="M238 222 q 30 -8 60 0" stroke="#ffffff" stroke-width="2" fill="none" opacity=".35"/>
+      <rect x="218" y="212" width="9" height="139" rx="4.5" fill="#ffffff" opacity=".4"/>
+    </g>
+
+    <g class="char">
+      <rect x="224" y="264" width="88" height="89" rx="34" fill="url(#body-suno)"/>
+      <rect x="224" y="264" width="88" height="89" rx="34" fill="#d89b54" opacity=".22"/>
+      <path d="M244 284 q 24 12 48 0" stroke="#ffffff" stroke-width="2.2" fill="none" opacity=".3"/>
+      <circle cx="268" cy="238" r="36" fill="url(#body-suno)"/>
+      <circle cx="268" cy="238" r="36" fill="#f8d09c" opacity=".45"/>
+      <ellipse cx="255" cy="220" rx="11" ry="7" fill="#ffffff" opacity=".34"
+               transform="rotate(-24 255 220)"/>
+      <ellipse cx="246" cy="254" rx="7.4" ry="4.4" fill="#f79ab6" opacity=".4"/>
+      <ellipse cx="290" cy="254" rx="7.4" ry="4.4" fill="#f79ab6" opacity=".4"/>
+      <path d="M246.5 240 q 8 7.6 16 0" stroke="#2c2a3f" stroke-width="2.8" fill="none" stroke-linecap="round"/><path d="M273.5 240 q 8 7.6 16 0" stroke="#2c2a3f" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+      <path d="M262.5 254 q 5.5 6 11 0" stroke="#2c2a3f" stroke-width="2.3"
+            fill="none" stroke-linecap="round"/>
+      
+    <g class="cans">
+      <path d="M238 234 q 0 -42 30 -42 q 30 0 30 42" stroke="#8d531c"
+            stroke-width="6.5" fill="none" stroke-linecap="round"/>
+      <rect x="230" y="228" width="14" height="26" rx="7" fill="#bf7a33"/>
+      <rect x="292" y="228" width="14" height="26" rx="7" fill="#bf7a33"/>
+      <rect x="232" y="232" width="4.4" height="18" rx="2.2" fill="#ffffff" opacity=".18"/>
+    </g>
+    </g>
+<ellipse cx="215" cy="428" rx="132" ry="9" fill="#5a3d22" opacity=".18" filter="url(#softBlur)"/>
+
+    <g class="desk">
+      <ellipse cx="215" cy="426" rx="147" ry="10" fill="#9d6231" opacity=".07"/>
+      <rect x="90" y="348" width="250" height="16" rx="2" fill="#9d6231" opacity=".13"/>
+      <rect x="78" y="345" width="274" height="14" rx="5.5" fill="url(#desk-suno)"/>
+      <rect x="81" y="345" width="268" height="4" rx="2" fill="#ffffff" opacity=".5"/>
+      <rect x="78" y="359" width="274" height="3" fill="#9d6231" opacity=".26"/>
+      <rect x="84" y="362" width="262" height="11" rx="1.5" fill="url(#skirt-suno)" opacity=".88"/>
+      <rect x="84" y="362" width="262" height="2.2" fill="#ffffff" opacity=".13"/>
+      <rect x="94" y="373" width="11" height="51" fill="url(#skirt-suno)"/>
+      <rect x="325" y="373" width="11" height="51" fill="url(#skirt-suno)"/>
+      <rect x="94" y="373" width="3.6" height="51" fill="#ffffff" opacity=".22"/>
+      <rect x="325" y="373" width="3.6" height="51" fill="#ffffff" opacity=".22"/>
+      <rect x="108" y="404" width="214" height="4" rx="2" fill="#9d6231" opacity=".22"/>
+    </g>
+
+    <g class="speaker">
+      <rect x="92" y="311" width="21" height="32" rx="4.4" fill="#4b475c"/>
+      <rect x="94.4" y="313.4" width="16" height="27" rx="3" fill="#6d6779" opacity=".6"/>
+      <circle cx="102.5" cy="322" r="4.8" fill="#2f2c3d"/>
+      <circle cx="102.5" cy="334" r="3.2" fill="#2f2c3d"/>
+    </g>
+
+    <g class="midi">
+      <rect x="216" y="327" width="104" height="13" rx="3.2" fill="#efe9dd"/>
+      <rect x="219" y="330" width="5.8" height="9" rx="1.4" fill="#ffffff" stroke="#d9d1c3" stroke-width=".6"/><rect x="226" y="330" width="5.8" height="9" rx="1.4" fill="#ffffff" stroke="#d9d1c3" stroke-width=".6"/><rect x="233" y="330" width="5.8" height="9" rx="1.4" fill="#ffffff" stroke="#d9d1c3" stroke-width=".6"/><rect x="240" y="330" width="5.8" height="9" rx="1.4" fill="#ffffff" stroke="#d9d1c3" stroke-width=".6"/><rect x="247" y="330" width="5.8" height="9" rx="1.4" fill="#ffffff" stroke="#d9d1c3" stroke-width=".6"/><rect x="254" y="330" width="5.8" height="9" rx="1.4" fill="#ffffff" stroke="#d9d1c3" stroke-width=".6"/><rect x="261" y="330" width="5.8" height="9" rx="1.4" fill="#ffffff" stroke="#d9d1c3" stroke-width=".6"/><rect x="268" y="330" width="5.8" height="9" rx="1.4" fill="#ffffff" stroke="#d9d1c3" stroke-width=".6"/><rect x="275" y="330" width="5.8" height="9" rx="1.4" fill="#ffffff" stroke="#d9d1c3" stroke-width=".6"/><rect x="282" y="330" width="5.8" height="9" rx="1.4" fill="#ffffff" stroke="#d9d1c3" stroke-width=".6"/><rect x="289" y="330" width="5.8" height="9" rx="1.4" fill="#ffffff" stroke="#d9d1c3" stroke-width=".6"/><rect x="296" y="330" width="5.8" height="9" rx="1.4" fill="#ffffff" stroke="#d9d1c3" stroke-width=".6"/><rect x="303" y="330" width="5.8" height="9" rx="1.4" fill="#ffffff" stroke="#d9d1c3" stroke-width=".6"/><rect x="310" y="330" width="5.8" height="9" rx="1.4" fill="#ffffff" stroke="#d9d1c3" stroke-width=".6"/><rect x="223.8" y="330" width="3.6" height="5.4" fill="#3c394a"/><rect x="230.8" y="330" width="3.6" height="5.4" fill="#3c394a"/><rect x="244.8" y="330" width="3.6" height="5.4" fill="#3c394a"/><rect x="251.8" y="330" width="3.6" height="5.4" fill="#3c394a"/><rect x="258.8" y="330" width="3.6" height="5.4" fill="#3c394a"/><rect x="272.8" y="330" width="3.6" height="5.4" fill="#3c394a"/><rect x="279.8" y="330" width="3.6" height="5.4" fill="#3c394a"/><rect x="293.8" y="330" width="3.6" height="5.4" fill="#3c394a"/><rect x="300.8" y="330" width="3.6" height="5.4" fill="#3c394a"/><rect x="307.8" y="330" width="3.6" height="5.4" fill="#3c394a"/>
+    </g>
+
+    <g class="mic">
+      <ellipse cx="332" cy="331" rx="12" ry="3.6" fill="#8f899a"/>
+      <rect x="330" y="279" width="4" height="52" fill="#8f899a"/>
+      <path d="M332 279 q 0 -13 12 -15" stroke="#8f899a" stroke-width="4" fill="none"/>
+      <rect x="336" y="251" width="15" height="21" rx="7.5" fill="#4b475c"/>
+      <rect x="339" y="253" width="9" height="17" rx="4.5" fill="#7c768a" opacity=".65"/>
+    </g>
+
+    <g class="notes">
+      <g class="note n1">
+        <ellipse cx="148" cy="300" rx="5" ry="3.7" fill="#bf7a33" opacity=".55" transform="rotate(-18 148 300)"/>
+        <path d="M152.4 300 v-16" stroke="#bf7a33" stroke-width="2.1" opacity=".55"/>
+        <path d="M152.4 284 q 7.5 2 7 7.4" stroke="#bf7a33" stroke-width="2.1" fill="none" opacity=".55"/>
+      </g>
+      <g class="note n2">
+        <ellipse cx="176" cy="276" rx="4.4" ry="3.2" fill="#8d531c" opacity=".45" transform="rotate(-18 176 276)"/>
+        <path d="M179 276 v-14" stroke="#8d531c" stroke-width="1.9" opacity=".45"/>
+        <path d="M179 262 q 6.4 2 6 6" stroke="#8d531c" stroke-width="1.9" fill="none" opacity=".45"/>
+      </g>
+    </g>
+
+    <g class="hands">
+      <circle cx="237" cy="329" r="8.6" fill="#f8d09c"/>
+      <circle cx="299" cy="329" r="8.6" fill="#f8d09c"/>
+      <circle cx="237" cy="329" r="8.6" fill="#d89b54" opacity=".2"/>
+      <circle cx="299" cy="329" r="8.6" fill="#d89b54" opacity=".2"/>
+      <path d="M233 327 q 4 -4.6 8 0" stroke="#b67934" stroke-width="1.5" fill="none" opacity=".28"/>
+      <path d="M295 327 q 4 -4.6 8 0" stroke="#b67934" stroke-width="1.5" fill="none" opacity=".28"/>
+    </g>
+
+      </g>
+      <rect class="hit" x="0" y="22" width="400" height="538" fill="#ffffff" fill-opacity="0" pointer-events="all"/>
+    </g>
+  </g>
+  
+  <g class="room" data-room="canva" id="room-canva" aria-label="Canva 집무실">
+    <g transform="translate(1200 0)">
+      <clipPath id="clip-canva"><rect x="0" y="22" width="400" height="538"/></clipPath>
+      <g clip-path="url(#clip-canva)">
+
+
+    <rect x="0" y="22" width="400" height="402" fill="url(#wall-canva)"/>
+    <rect x="0" y="22" width="400" height="402" fill="url(#stripe-canva)" opacity=".5"/>
+    <rect x="0" y="22" width="400" height="60" fill="#ffffff" opacity=".16"/>
+    <rect x="0" y="408" width="400" height="16" fill="#fdfaf5" opacity=".95"/>
+    <rect x="0" y="406.6" width="400" height="1.8" fill="#a77244" opacity=".14"/>
+    <rect x="0" y="424" width="400" height="136" fill="url(#floor-canva)"/>
+    <rect x="0" y="424" width="400" height="18" fill="#a77244" opacity=".13"/>
+    <path d="M0 434 H400" stroke="#a77244" stroke-width="1.3" opacity="0.15"/><path d="M0 450 H400" stroke="#a77244" stroke-width="1.3" opacity="0.13"/><path d="M0 470 H400" stroke="#a77244" stroke-width="1.3" opacity="0.11"/><path d="M0 496 H400" stroke="#a77244" stroke-width="1.3" opacity="0.09"/><path d="M0 528 H400" stroke="#a77244" stroke-width="1.3" opacity="0.07"/><path d="M120 436 L108 560" stroke="#a77244" stroke-width="1.1" opacity=".09"/><path d="M202 436 L196 560" stroke="#a77244" stroke-width="1.1" opacity=".09"/><path d="M284 436 L284 560" stroke="#a77244" stroke-width="1.1" opacity=".09"/><path d="M366 436 L372 560" stroke="#a77244" stroke-width="1.1" opacity=".09"/>
+<circle cx="150" cy="94" r="128" fill="url(#glow-canva)" opacity=".18"/>
+
+    <g class="rug">
+      <path d="M96 468 H304 L336 530 Q339 538 328 538
+               H72 Q61 538 64 530 Z" fill="url(#rug-canva)" stroke="#c7d0f2" stroke-width="1.4"/>
+      <path d="M104 474 H296 L323 527 Q325 532 318 532
+               H82 Q75 532 77 527 Z" fill="none" stroke="#ffffff" stroke-width="2.6" opacity=".75"/>
+      <path d="M126 485 H274 L292 519 H108 Z" fill="#ffffff" opacity=".22"/>
+      <path d="M150 502 l 5 5 -5 5 -5 -5 z" fill="#c7d0f2" opacity=".55"/><path d="M200 502 l 5 5 -5 5 -5 -5 z" fill="#c7d0f2" opacity=".55"/><path d="M250 502 l 5 5 -5 5 -5 -5 z" fill="#c7d0f2" opacity=".55"/>
+    </g>
+
+    <g class="window" transform="translate(58 60)">
+      <path d="M-7 47.0 A52.0 52.0 0 0 1 97 47.0 L97 145 L-7 145 Z" fill="#ffffff" opacity=".98"/>
+      <path d="M-7 47.0 A52.0 52.0 0 0 1 97 47.0 L97 145 L-7 145 Z" fill="none" stroke="#a77244" stroke-opacity=".1" stroke-width="1"/>
+      <g transform="translate(0 9)">
+        <path d="M0 45.0 A45.0 45.0 0 0 1 90 45.0 L90 138 L0 138 Z" fill="url(#sky-canva)"/>
+        <clipPath id="skyclip-canva"><path d="M0 45.0 A45.0 45.0 0 0 1 90 45.0 L90 138 L0 138 Z"/></clipPath>
+        <g clip-path="url(#skyclip-canva)">
+          <circle cx="27" cy="29.7" r="11.7" fill="#fff6d6" opacity=".95"/>
+          <ellipse cx="66.6" cy="53.1" rx="13.5" ry="6.3" fill="#ffffff" opacity=".9"/>
+          <ellipse cx="57.6" cy="49.5" rx="9.9" ry="4.95" fill="#ffffff" opacity=".9"/>
+          <path d="M-4 116 Q21.6 80 46.8 110
+                   T94 104 L94 148 L-4 148 Z" fill="#bdd8e7" opacity=".92"/>
+          <path d="M-4 130 Q28.8 100 57.6 126
+                   T94 122 L94 148 L-4 148 Z" fill="#a1c3d7" opacity=".85"/>
+          <rect x="-4" y="-4" width="98" height="10" fill="#a77244" opacity=".1"/>
+        </g>
+        <path d="M45 0 L45 138" stroke="#ffffff" stroke-width="3.4"/>
+        <path d="M0 51 H90" stroke="#ffffff" stroke-width="3.4"/>
+        <path d="M6 4 L6 130" stroke="#ffffff" stroke-width="4.4" opacity=".25"/>
+      </g>
+      
+      <g class="sill-props">
+        <path d="M64 136 l -2 -13 q 8 -3 16 0 l -2 13 z" fill="#e4ae90"/>
+        <path d="M72 123 q -6 -14 -2 -22" stroke="#5c9d78" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+        <ellipse cx="69" cy="100" rx="6.4" ry="3.6" fill="#83c19b" transform="rotate(-38 69 100)"/>
+        <ellipse cx="77" cy="104" rx="5.6" ry="3.2" fill="#83c19b" transform="rotate(34 77 104)"/>
+        <ellipse cx="73" cy="98" rx="4" ry="5" fill="#5c9d78" opacity=".9"/>
+        <rect x="9" y="126" width="26" height="4" rx="1.6" fill="#6a7fd6" opacity=".35"/>
+        <rect x="11" y="122" width="22" height="4" rx="1.6" fill="#47599f" opacity=".28"/>
+      </g>
+      <rect x="-18" y="140" width="126" height="8" rx="4" fill="#ffffff" opacity=".99"/>
+      <rect x="-18" y="148" width="126" height="2.6" rx="1.3" fill="#a77244" opacity=".15"/>
+    </g>
+
+    <g class="pendant">
+      <path d="M208 20 V44" stroke="#b8aa94" stroke-width="2"/>
+      <path d="M182 76 L197.6 44 H218.4 L234 76 Z"
+            fill="#dde3f8" stroke="#6a7fd6" stroke-width="1.1" stroke-opacity=".38"/>
+      <path d="M197.6 44 H218.4 L234 76 H213.2 Z"
+            fill="#ffffff" opacity=".42"/>
+      <ellipse cx="208" cy="76" rx="26" ry="4.8" fill="#ffe9b8" opacity=".97"/>
+      <circle class="lamp-glow" cx="208" cy="106" r="62" fill="url(#glow-canva)" opacity="0"/>
+    </g>
+
+    <g class="wallboard">
+      <rect x="296" y="120" width="78" height="74" rx="5" fill="#fdfaf3" stroke="#c5cdee" stroke-width="2.6"/><circle cx="313" cy="142" r="6.2" fill="#f0a3b8" opacity=".92"/><circle cx="330" cy="142" r="6.2" fill="#f7cf8f" opacity=".92"/><circle cx="347" cy="142" r="6.2" fill="#8fcbb2" opacity=".92"/><circle cx="364" cy="142" r="6.2" fill="#9fb3f0" opacity=".92"/><circle cx="313" cy="160" r="6.2" fill="#c8a6ef" opacity=".92"/><circle cx="330" cy="160" r="6.2" fill="#f5e6b8" opacity=".92"/><circle cx="347" cy="160" r="6.2" fill="#a9d6ea" opacity=".92"/><circle cx="364" cy="160" r="6.2" fill="#f2b0a0" opacity=".92"/>
+      <circle cx="335" cy="122" r="2.8" fill="#c5cdee"/>
+    </g>
+
+    <g class="easel" transform="translate(22 428)">
+      <ellipse cx="26" cy="2" rx="34" ry="6" fill="#a77244" opacity=".12"/>
+      <path d="M4 -118 L-12 0 M52 -118 L68 0 M28 -96 L28 0" stroke="#a77244" stroke-width="4.4"
+            fill="none" stroke-linecap="round" opacity=".8"/>
+      <rect x="-6" y="-136" width="68" height="58" rx="3" fill="#ffffff" stroke="#a77244" stroke-opacity=".22" stroke-width="1.4"/>
+      <rect x="1" y="-130" width="54" height="46" fill="#e9edfd"/>
+      <circle cx="18" cy="-114" r="10" fill="#6a7fd6" opacity=".5"/>
+      <path d="M28 -130 h27 v18 h-27 z" fill="#47599f" opacity=".28"/>
+      <circle cx="40" cy="-104" r="5" fill="#47599f" opacity=".42"/>
+      <rect x="1" y="-92" width="54" height="8" fill="#83c19b" opacity=".35"/>
+      <rect x="-10" y="-78" width="76" height="5" rx="2.5" fill="#cf9a67"/>
+      <rect x="72" y="-96" width="14" height="4" rx="2" fill="#a77244" opacity=".45"/>
+      <rect x="76" y="-108" width="4" height="14" rx="2" fill="#6a7fd6" opacity=".55"/>
+    </g>
+
+    <g class="plant" transform="translate(372 454) scale(0.86)">
+      <ellipse cx="2" cy="4" rx="26" ry="6" fill="#a77244" opacity=".18"/>
+      <path d="M-14 0 L-18 -32 Q0 -36 18 -32 L14 0 Q0 4 -14 0 Z" fill="#e4ae90"/>
+      <path d="M-14 0 L-18 -32 Q-6 -35 -3 -34 L-3 0 Q0 4 -14 0 Z" fill="#ffffff" opacity=".2"/>
+      <rect x="-19" y="-36" width="38" height="6" rx="3" fill="#cc9070"/>
+      <g class="leaves">
+        <path d="M0 -34 C-4 -64 -14 -78 -26 -88" stroke="#5c9d78" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        <path d="M0 -34 C3 -70 10 -88 22 -98" stroke="#5c9d78" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        <path d="M0 -34 C0 -58 1 -74 2 -86" stroke="#5c9d78" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <ellipse cx="-27" cy="-90" rx="13" ry="7.4" fill="#83c19b" transform="rotate(-34 -27 -90)"/>
+        <ellipse cx="-18" cy="-72" rx="11" ry="6.4" fill="#5c9d78" opacity=".92" transform="rotate(-48 -18 -72)"/>
+        <ellipse cx="23" cy="-100" rx="13" ry="7.4" fill="#83c19b" transform="rotate(32 23 -100)"/>
+        <ellipse cx="15" cy="-78" rx="10.5" ry="6" fill="#5c9d78" opacity=".92" transform="rotate(48 15 -78)"/>
+        <ellipse cx="2" cy="-88" rx="8.4" ry="11" fill="#83c19b" opacity=".96"/>
+      </g>
+    </g>
+
+    <g class="chair">
+      <rect x="210" y="208" width="116" height="143" rx="50" fill="#6a7fd6" opacity=".14"/>
+      <rect x="214" y="211" width="108" height="140" rx="46" fill="#c5cdee"/>
+      <rect x="218" y="212" width="100" height="139" rx="44" fill="url(#chair-canva)"/>
+      <path d="M268 218 v131" stroke="#c5cdee" stroke-width="1.6" opacity=".55"/>
+      <path d="M238 222 q 30 -8 60 0" stroke="#ffffff" stroke-width="2" fill="none" opacity=".35"/>
+      <rect x="218" y="212" width="9" height="139" rx="4.5" fill="#ffffff" opacity=".4"/>
+    </g>
+
+    <g class="char">
+      <rect x="224" y="264" width="88" height="89" rx="34" fill="url(#body-canva)"/>
+      <rect x="224" y="264" width="88" height="89" rx="34" fill="#7289e1" opacity=".22"/>
+      <path d="M244 284 q 24 12 48 0" stroke="#ffffff" stroke-width="2.2" fill="none" opacity=".3"/>
+      <circle cx="268" cy="238" r="36" fill="url(#body-canva)"/>
+      <circle cx="268" cy="238" r="36" fill="#b3c2f8" opacity=".45"/>
+      <ellipse cx="255" cy="220" rx="11" ry="7" fill="#ffffff" opacity=".34"
+               transform="rotate(-24 255 220)"/>
+      <ellipse cx="246" cy="254" rx="7.4" ry="4.4" fill="#f79ab6" opacity=".4"/>
+      <ellipse cx="290" cy="254" rx="7.4" ry="4.4" fill="#f79ab6" opacity=".4"/>
+      <path d="M246.5 242 q 8 -9 16 0" stroke="#2c2a3f" stroke-width="2.8" fill="none" stroke-linecap="round"/><path d="M273.5 242 q 8 -9 16 0" stroke="#2c2a3f" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+      <path d="M262.5 254 q 5.5 6 11 0" stroke="#2c2a3f" stroke-width="2.3"
+            fill="none" stroke-linecap="round"/>
+      
+    <g class="beret">
+      <path d="M238 214 q 6 -20 30 -20 q 24 0 30 20 q -30 8 -60 0 Z" fill="#6a7fd6" opacity=".9"/>
+      <circle cx="270" cy="192" r="3.4" fill="#47599f"/>
+    </g>
+    </g>
+<ellipse cx="215" cy="428" rx="132" ry="9" fill="#5a3d22" opacity=".18" filter="url(#softBlur)"/>
+
+    <g class="desk">
+      <ellipse cx="215" cy="426" rx="147" ry="10" fill="#a77244" opacity=".07"/>
+      <rect x="90" y="348" width="250" height="16" rx="2" fill="#a77244" opacity=".13"/>
+      <rect x="78" y="345" width="274" height="14" rx="5.5" fill="url(#desk-canva)"/>
+      <rect x="81" y="345" width="268" height="4" rx="2" fill="#ffffff" opacity=".5"/>
+      <rect x="78" y="359" width="274" height="3" fill="#a77244" opacity=".26"/>
+      <rect x="84" y="362" width="262" height="11" rx="1.5" fill="url(#skirt-canva)" opacity=".88"/>
+      <rect x="84" y="362" width="262" height="2.2" fill="#ffffff" opacity=".13"/>
+      <rect x="94" y="373" width="11" height="51" fill="url(#skirt-canva)"/>
+      <rect x="325" y="373" width="11" height="51" fill="url(#skirt-canva)"/>
+      <rect x="94" y="373" width="3.6" height="51" fill="#ffffff" opacity=".22"/>
+      <rect x="325" y="373" width="3.6" height="51" fill="#ffffff" opacity=".22"/>
+      <rect x="108" y="404" width="214" height="4" rx="2" fill="#a77244" opacity=".22"/>
+    </g>
+
+    <g class="tablet">
+      <path d="M207 343 L216 309 H300 L309 343 Z"
+            fill="#e7e1f0" stroke="#6a7fd6" stroke-opacity=".16"/>
+      <path d="M219 340 L224 312.5 H292 L297 340 Z"
+            fill="url(#screen-canva)"/>
+      <g class="screen-flicker">
+        <rect x="229" y="318" width="32" height="19" rx="2.6" fill="#6a7fd6" opacity=".28"/>
+        <rect x="264" y="318" width="22" height="8.6" rx="2.2" fill="#47599f" opacity=".22"/>
+        <rect x="264" y="329" width="15" height="8.6" rx="2.2" fill="#6a7fd6" opacity=".18"/>
+      </g>
+      <rect x="219" y="340" width="78" height="3.2" rx="1.6" fill="#cf9a67" opacity=".45"/>
+    </g>
+<g class="palette"><ellipse cx="117" cy="340" rx="20" ry="14.5" fill="#fdfaf3" stroke="#a77244" stroke-opacity=".16"/><circle cx="108" cy="333" r="3.6" fill="#f0a3b8"/><circle cx="119.5" cy="333" r="3.6" fill="#f7cf8f"/><circle cx="131" cy="333" r="3.6" fill="#8fcbb2"/><circle cx="108" cy="342.5" r="3.6" fill="#9fb3f0"/><circle cx="119.5" cy="342.5" r="3.6" fill="#c8a6ef"/><circle cx="131" cy="342.5" r="3.6" fill="#a9d6ea"/></g>
+
+    <g class="mug">
+      <path d="M330 328 q 7.5 0 7.5 6.5 t -7.5 6.5" stroke="#6a7fd6" stroke-width="2.4" fill="none"/>
+      <rect x="316" y="322" width="15" height="20" rx="4.5" fill="#6a7fd6" opacity=".92"/>
+      <rect x="316" y="322" width="6" height="20" rx="3" fill="#ffffff" opacity=".24"/>
+      <ellipse cx="323.5" cy="323" rx="7.5" ry="2.6" fill="#ffffff" opacity=".6"/>
+      <path class="steam" d="M320 317 q 3.4 -6 0 -12" stroke="#ffffff" stroke-width="2"
+            fill="none" opacity=".55" stroke-linecap="round"/>
+      <path class="steam" d="M327 319 q 3.4 -6 0 -12" stroke="#ffffff" stroke-width="2"
+            fill="none" opacity=".4" stroke-linecap="round"/>
+    </g>
+
+    <g class="hands">
+      <circle cx="237" cy="329" r="8.6" fill="#b3c2f8"/>
+      <circle cx="299" cy="329" r="8.6" fill="#b3c2f8"/>
+      <circle cx="237" cy="329" r="8.6" fill="#7289e1" opacity=".2"/>
+      <circle cx="299" cy="329" r="8.6" fill="#7289e1" opacity=".2"/>
+      <path d="M233 327 q 4 -4.6 8 0" stroke="#5568c4" stroke-width="1.5" fill="none" opacity=".28"/>
+      <path d="M295 327 q 4 -4.6 8 0" stroke="#5568c4" stroke-width="1.5" fill="none" opacity=".28"/>
+    </g>
+
+      </g>
+      <rect class="hit" x="0" y="22" width="400" height="538" fill="#ffffff" fill-opacity="0" pointer-events="all"/>
+    </g>
+  </g>
+
+  <g id="structure">
+    <rect x="0" y="0" width="1600" height="22" fill="#fdfaf4"/>
+    <rect x="0" y="20" width="1600" height="2.4" fill="#e8ddca" opacity=".85"/>
+    <rect x="0" y="22" width="1600" height="9" fill="#eadfcc" opacity=".5"/>
+    <g class="wall-seam">
+      <rect x="393" y="22" width="10" height="538" fill="#f8f2e7"/>
+      <rect x="393" y="22" width="3" height="538" fill="#ffffff" opacity=".75"/>
+      <rect x="400" y="22" width="3" height="538" fill="#d6c8b0" opacity=".5"/>
+    </g><g class="wall-seam">
+      <rect x="793" y="22" width="10" height="538" fill="#f8f2e7"/>
+      <rect x="793" y="22" width="3" height="538" fill="#ffffff" opacity=".75"/>
+      <rect x="800" y="22" width="3" height="538" fill="#d6c8b0" opacity=".5"/>
+    </g><g class="wall-seam">
+      <rect x="1193" y="22" width="10" height="538" fill="#f8f2e7"/>
+      <rect x="1193" y="22" width="3" height="538" fill="#ffffff" opacity=".75"/>
+      <rect x="1200" y="22" width="3" height="538" fill="#d6c8b0" opacity=".5"/>
+    </g>
+    <rect x="0" y="0" width="5" height="560" fill="#f8f2e7"/>
+    <rect x="1595" y="0" width="5" height="560" fill="#f8f2e7"/>
+    <rect x="0" y="554" width="1600" height="6" fill="#c9a377" opacity=".3"/>
+  </g>
+</svg>
+
+        <div class="plates">
+          <div class="plate" data-room="athena">
+            <div class="plate-top"><span class="plate-no">01</span>메인 집무실</div>
+            <div class="plate-name">아테나</div>
+            <div class="plate-job">나만의 비서 · 실행팀장</div>
+            <div class="plate-foot">
+              <span class="plate-chip" id="chipAthena">–</span>
+              <button class="plate-btn" id="goDash" type="button">업무 대시보드 ↓</button>
+            </div>
+          </div>
+          <div class="plate" data-room="chatgpt">
+            <div class="plate-top"><span class="plate-no">02</span>사업총괄실</div>
+            <div class="plate-name">ChatGPT</div>
+            <div class="plate-job">기획 · 지시 · 검수</div>
+            <div class="plate-foot">
+              <span class="plate-chip">기획·검수</span>
+              <a class="plate-btn" href="https://chatgpt.com" target="_blank" rel="noopener">바로가기 ↗</a>
+            </div>
+          </div>
+          <div class="plate" data-room="suno">
+            <div class="plate-top"><span class="plate-no">03</span>음원 스튜디오</div>
+            <div class="plate-name">Suno</div>
+            <div class="plate-job">요가 BGM 작곡</div>
+            <div class="plate-foot">
+              <span class="plate-chip">BGM 11편</span>
+              <a class="plate-btn" href="https://suno.com" target="_blank" rel="noopener">바로가기 ↗</a>
+            </div>
+          </div>
+          <div class="plate" data-room="canva">
+            <div class="plate-top"><span class="plate-no">04</span>디자인·영상실</div>
+            <div class="plate-name">Canva</div>
+            <div class="plate-job">썸네일 · 영상 편집</div>
+            <div class="plate-foot">
+              <span class="plate-chip">썸네일·영상</span>
+              <a class="plate-btn" href="https://www.canva.com" target="_blank" rel="noopener">바로가기 ↗</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="scroll-hint">← 방을 좌우로 넘겨 보세요 →</p>
+  </section>
+
+  <div class="office-toast" id="officeToast" role="status" aria-live="polite"></div>
+
+  <section class="kpis" aria-label="요약 지표">
+    <div class="kpi">
+      <div class="lab">전체 업무 영역</div>
+      <div class="val" id="kpiTotal">–<small>개</small></div>
+      <div class="meta">8개 카테고리 · 카드를 눌러 상세 보기</div>
+    </div>
+    <div class="kpi">
+      <div class="lab">자동 루틴</div>
+      <div class="val" id="kpiRoutine">–<small>활성</small></div>
+      <div class="meta" id="kpiPauseMeta">일시 보류 –개</div>
+    </div>
+    <div class="kpi">
+      <div class="lab">확인 · 결정 대기</div>
+      <div class="val" id="kpiWait">–<small>건</small></div>
+      <div class="meta">선택·승인이 필요한 항목</div>
+    </div>
+    <div class="kpi next">
+      <div class="lab">다음 주요 일정</div>
+      <div class="val" id="kpiNext">–</div>
+      <div class="meta" id="kpiNextMeta">–</div>
+    </div>
+  </section>
+
+  <section class="upcoming" id="upcoming" aria-label="다가오는 일정"></section>
+
+  <section class="panel" id="panel" aria-label="필터와 검색">
+    <div class="controls-top">
+      <label class="search">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+        <input id="q" type="search" placeholder="제목·내용·태그로 검색" autocomplete="off" aria-label="업무 검색">
+      </label>
+      <div class="seg" role="tablist" aria-label="보기 방식">
+        <button class="on" data-view="cards" role="tab" aria-selected="true">카드</button>
+        <button data-view="timeline" role="tab" aria-selected="false">타임라인</button>
+      </div>
+    </div>
+    <div class="cats" id="cats" role="tablist" aria-label="카테고리"></div>
+    <div class="statuses" id="statuses" role="group" aria-label="상태 필터">
+      <span class="slab">상태</span>
+    </div>
+    <div class="countline" id="countline"></div>
+  </section>
+
+  <main>
+    <noscript><div class="empty" style="margin-bottom:16px">이 대시보드는 화면을 그리는 데 자바스크립트를 사용합니다. 브라우저에서 스크립트를 허용해 주세요.</div></noscript>
+    <section id="cardsView" class="grid" aria-live="polite"></section>
+    <section id="timelineView" hidden></section>
+  </main>
+
+  <footer class="foot" id="foot"></footer>
+</div>
+
+<div class="overlay" id="overlay" role="presentation">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle" id="modal">
+    <div class="m-head">
+      <div class="toprow">
+        <div>
+          <div class="card-top" style="justify-content:flex-start;gap:8px">
+            <span class="chip" id="mCat"></span>
+            <span class="badge" id="mBadge"></span>
+          </div>
+          <h2 id="mTitle"></h2>
+          <div class="m-meta" id="mMeta"></div>
+        </div>
+        <button class="close" id="mClose" aria-label="닫기">✕</button>
+      </div>
+    </div>
+    <div class="m-body" id="mBody"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ===== 데이터가 주입되는 앱 ===== */
+  function startApp(D){
+    var STATUS = D.STATUS, CATS = D.CATS, L = D.links, ITEMS = D.items, SCHEDULE = D.schedule,
+        META = D.meta || {};
+    var CATLABEL = {};
+    CATS.forEach(function(c){ CATLABEL[c.key] = c.label; });
+
+/* ───────── 상태 ───────── */
+  var state = {cat:"all", status:"all", q:"", view:"cards"};
+  var GRID = document.getElementById("cardsView");
+  var TLV = document.getElementById("timelineView");
+  var CATBOX = document.getElementById("cats");
+  var STBOX = document.getElementById("statuses");
+  var Q = document.getElementById("q");
+  var COUNT = document.getElementById("countline");
+  var OVERLAY = document.getElementById("overlay");
+  var MODAL = document.getElementById("modal");
+  var LAST_FOCUS = null;
+
+  var TODO_KEY = "eunju_dash_todos_v1";
+  function loadTodos(){
+    try { return JSON.parse(localStorage.getItem(TODO_KEY) || "{}"); } catch(e){ return {}; }
+  }
+  function saveTodos(o){
+    try { localStorage.setItem(TODO_KEY, JSON.stringify(o)); } catch(e){}
+  }
+  var TODO_STATE = loadTodos();
+
+  function esc(s){
+    return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+
+  /* ───────── KPI ───────── */
+  function renderKPI(){
+    document.getElementById("kpiTotal").innerHTML = ITEMS.length + '<small>개</small>';
+    var routine = ITEMS.filter(function(i){ return i.cat === "routine"; });
+    var act = routine.filter(function(i){ return i.status === "active"; }).length;
+    var pau = routine.filter(function(i){ return i.status === "paused"; }).length;
+    document.getElementById("kpiRoutine").innerHTML = act + '<small>활성</small>';
+    document.getElementById("kpiPauseMeta").textContent = "일시 보류 " + pau + "개 · 06:00 · 07:00 정상 가동";
+    var wait = ITEMS.filter(function(i){ return i.status === "waiting"; }).length;
+    document.getElementById("kpiWait").innerHTML = wait + '<small>건</small>';
+
+    var next = nextEvent();
+    if(next){
+      document.getElementById("kpiNext").textContent = next.when + " " + shortTitle(next.title);
+      document.getElementById("kpiNextMeta").textContent = ddayText(next.date) + " · " + next.note;
+    }
+  }
+  function shortTitle(t){
+    if(t.indexOf("삼성 메리어트") === 0) return "카드 신청";
+    return t.length > 14 ? t.slice(0,13) + "…" : t;
+  }
+  function baseDate(){
+    var base = new Date(2026,10,30);
+    var now = new Date();
+    return now > base ? now : base;
+  }
+  function toDate(str){
+    var p = str.split("-");
+    return new Date(+p[0], +p[1]-1, +p[2]);
+  }
+  function dayDiff(dateStr){
+    var a = baseDate(); a.setHours(0,0,0,0);
+    var b = toDate(dateStr); b.setHours(0,0,0,0);
+    return Math.round((b - a) / 86400000);
+  }
+  function ddayText(dateStr){
+    if(!dateStr) return "";
+    var d = dayDiff(dateStr);
+    if(d === 0) return "D-DAY";
+    return d > 0 ? "D-" + d : "D+" + Math.abs(d);
+  }
+  function nextEvent(){
+    var today = baseDate(); today.setHours(0,0,0,0);
+    var cand = SCHEDULE.filter(function(e){ return e.date && toDate(e.date) >= today; });
+    cand.sort(function(a,b){ return toDate(a.date) - toDate(b.date); });
+    return cand[0] || null;
+  }
+
+  /* ───────── 다가오는 일정 스트립 ───────── */
+  function renderUpcoming(){
+    var box = document.getElementById("upcoming");
+    var today = baseDate(); today.setHours(0,0,0,0);
+    var cand = SCHEDULE.filter(function(e){ return e.date && toDate(e.date) >= today; });
+    cand.sort(function(a,b){ return toDate(a.date) - toDate(b.date); });
+    cand = cand.slice(0,6);
+    if(!cand.length){ box.style.display = "none"; return; }
+    box.innerHTML = cand.map(function(e){
+      var d = dayDiff(e.date);
+      var cls = d === 0 ? "today" : (d <= 7 ? "soon" : "");
+      return '<div class="up" role="button" tabindex="0" data-id="' + esc(e.item) + '">' +
+        '<span class="d">' + esc(e.when) + '</span>' +
+        '<span class="t">' + esc(e.title) + '</span>' +
+        '<span class="dd ' + cls + '">' + ddayText(e.date) + '</span></div>';
+    }).join("");
+  }
+
+  /* ───────── 카테고리 / 상태 필터 ───────── */
+  function renderCats(){
+    var html = '<button class="cat on" data-cat="all" role="tab" aria-selected="true">전체<span class="n">' + ITEMS.length + '</span></button>';
+    CATS.forEach(function(c){
+      var n = ITEMS.filter(function(i){ return i.cat === c.key; }).length;
+      html += '<button class="cat" data-cat="' + c.key + '" role="tab" aria-selected="false">' + esc(c.label) + '<span class="n">' + n + '</span></button>';
+    });
+    CATBOX.innerHTML = html;
+    CATBOX.addEventListener("click", function(e){
+      var b = e.target.closest(".cat"); if(!b) return;
+      state.cat = b.getAttribute("data-cat");
+      [].forEach.call(CATBOX.querySelectorAll(".cat"), function(x){
+        var on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-selected", on ? "true":"false");
+      });
+      renderCards();
+    });
+  }
+  function renderStatuses(){
+    var defs = [["all","전체"],["active","자동 실행 중"],["paused","일시 보류"],["waiting","확인/선택 대기"],["done","완료"]];
+    STBOX.innerHTML = '<span class="slab">상태</span>';
+    defs.forEach(function(d){
+      var n = d[0] === "all" ? ITEMS.length : ITEMS.filter(function(i){ return i.status === d[0]; }).length;
+      var b = document.createElement("button");
+      b.className = "stf" + (d[0] === "all" ? " on" : "");
+      b.setAttribute("data-status", d[0]);
+      b.textContent = d[1] + " " + n;
+      b.addEventListener("click", function(){
+        state.status = d[0];
+        [].forEach.call(STBOX.querySelectorAll(".stf"), function(x){ x.classList.toggle("on", x === b); });
+        renderCards();
+      });
+      STBOX.appendChild(b);
+    });
+  }
+
+  /* ───────── 카드 ───────── */
+  function matches(it){
+    if(state.cat !== "all" && it.cat !== state.cat) return false;
+    if(state.status !== "all" && it.status !== state.status) return false;
+    if(state.q){
+      var q = state.q.toLowerCase();
+      var hay = [it.title, it.summary, (it.tags||[]).join(" "), CATLABEL[it.cat], it.updated,
+                 (it.detail||[]).map(function(s){ return s.h + " " + s.items.join(" "); }).join(" "),
+                 (it.todos||[]).join(" ")].join(" ").toLowerCase();
+      if(hay.indexOf(q) === -1) return false;
+    }
+    return true;
+  }
+  function linkBtns(links, small){
+    return (links||[]).map(function(l){
+      return '<a class="' + (small ? "lnk" : "biglink") + '" href="' + esc(l[1]) + '" target="_blank" rel="noopener">' + esc(l[0]) + ' ↗</a>';
+    }).join("");
+  }
+  function renderCards(){
+    var list = ITEMS.filter(matches);
+    if(!list.length){
+      GRID.innerHTML = '<div class="empty">조건에 맞는 항목이 없습니다. 검색어나 필터를 바꿔 보세요.</div>';
+    } else {
+      GRID.innerHTML = list.map(function(it){
+        var st = STATUS[it.status];
+        var metrics = (it.metrics||[]).slice(0,3).map(function(m){
+          return '<span class="met" title="' + esc(m[0] + ": " + m[1]) + '">' + esc(m[0]) + ' · ' + esc(m[1]) + '</span>';
+        }).join("");
+        return '<article class="card" tabindex="0" role="button" data-id="' + it.id + '" aria-label="' + esc(it.title) + ' 상세 보기">' +
+          '<div class="card-top"><span class="chip">' + esc(CATLABEL[it.cat]) + '</span>' +
+          '<span class="badge ' + st.cls + '">' + st.label + '</span></div>' +
+          '<h3>' + esc(it.title) + '</h3>' +
+          '<div class="upd">최근 업데이트 ' + esc(it.updated) + '</div>' +
+          '<p class="sum">' + esc(it.summary) + '</p>' +
+          '<div class="metrics">' + metrics + '</div>' +
+          '<div class="card-foot"><div class="links">' + linkBtns(it.links, true) + '</div>' +
+          '<span class="more">자세히 ›</span></div>' +
+          '</article>';
+      }).join("");
+    }
+    COUNT.innerHTML = '<b>' + list.length + '</b>개 표시 중 · 전체 ' + ITEMS.length + '개' +
+      (state.q ? ' · 검색어 “' + esc(state.q) + '”' : '');
+  }
+
+  /* ───────── 모달 ───────── */
+  function openItem(id){
+    var it = null;
+    for(var i=0;i<ITEMS.length;i++){ if(ITEMS[i].id === id){ it = ITEMS[i]; break; } }
+    if(!it) return;
+    var st = STATUS[it.status];
+    document.getElementById("mCat").textContent = CATLABEL[it.cat];
+    var badge = document.getElementById("mBadge");
+    badge.className = "badge " + st.cls;
+    badge.textContent = st.label;
+    document.getElementById("mTitle").textContent = it.title;
+    document.getElementById("mMeta").textContent = "최근 업데이트 " + it.updated + (it.tags && it.tags.length ? " · " + it.tags.map(function(t){ return "#" + t; }).join(" ") : "");
+
+    var html = '<p class="m-sum">' + esc(it.summary) + '</p>';
+
+    if(it.metrics && it.metrics.length){
+      html += '<div class="sec"><h4>주요 수치</h4><div class="m-metrics">' +
+        it.metrics.map(function(m){
+          return '<div class="mm"><div class="k">' + esc(m[0]) + '</div><div class="v">' + esc(m[1]) + '</div></div>';
+        }).join("") + '</div></div>';
+    }
+    (it.detail||[]).forEach(function(sec){
+      html += '<div class="sec"><h4>' + esc(sec.h) + '</h4><ul>' +
+        sec.items.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join("") + '</ul></div>';
+    });
+    if(it.todos && it.todos.length){
+      html += '<div class="sec"><h4>남은 할 일 · 체크리스트</h4><div class="todos">' +
+        it.todos.map(function(t, idx){
+          var key = it.id + ":" + idx;
+          var checked = !!TODO_STATE[key];
+          return '<label class="todo' + (checked ? " done" : "") + '"><input type="checkbox" data-key="' + key + '"' +
+            (checked ? " checked" : "") + '><span>' + esc(t) + '</span></label>';
+        }).join("") + '</div></div>';
+    }
+    if(it.links && it.links.length){
+      html += '<div class="sec"><h4>바로가기</h4><div class="m-links">' + linkBtns(it.links, false) + '</div></div>';
+    }
+    document.getElementById("mBody").innerHTML = html;
+
+    document.getElementById("mBody").querySelectorAll(".todo input").forEach(function(cb){
+      cb.addEventListener("change", function(){
+        var k = cb.getAttribute("data-key");
+        TODO_STATE[k] = cb.checked; saveTodos(TODO_STATE);
+        cb.closest(".todo").classList.toggle("done", cb.checked);
+      });
+    });
+
+    LAST_FOCUS = document.activeElement;
+    OVERLAY.classList.add("open");
+    document.body.style.overflow = "hidden";
+    document.getElementById("mClose").focus();
+  }
+  function closeModal(){
+    OVERLAY.classList.remove("open");
+    document.body.style.overflow = "";
+    if(LAST_FOCUS && LAST_FOCUS.focus) LAST_FOCUS.focus();
+  }
+
+  /* ───────── 타임라인 ───────── */
+  function renderTimeline(){
+    var groups = [];
+    SCHEDULE.forEach(function(e){
+      var g = groups.filter(function(x){ return x.name === e.group; })[0];
+      if(!g){ g = {name:e.group, items:[]}; groups.push(g); }
+      g.items.push(e);
+    });
+    var html = "";
+    groups.forEach(function(g){
+      html += '<div class="tl-group"><div class="tl-head"><h2>' + esc(g.name) + '</h2><div class="rule"></div></div><div class="tl">';
+      g.items.forEach(function(e){
+        var dd = "";
+        if(e.date){
+          var d = dayDiff(e.date);
+          var cls = d === 0 ? "today" : (d < 0 ? "past" : (d <= 7 ? "soon" : ""));
+          dd = '<span class="dday ' + cls + '">' + ddayText(e.date) + '</span>';
+        }
+        html += '<div class="ev' + (e.paused ? " paused" : "") + '" tabindex="0" role="button" data-id="' + esc(e.item) + '">' +
+          '<div class="row"><span class="when">' + esc(e.when) + '</span><span class="what">' + esc(e.title) + '</span>' + dd + '</div>' +
+          '<div class="note">' + esc(e.note) + '</div></div>';
+      });
+      html += '</div></div>';
+    });
+    html += '<p class="countline">항목을 누르면 관련 업무 카드의 상세가 열립니다.</p>';
+    TLV.innerHTML = html;
+  }
+
+  /* ───────── 보기 전환 ───────── */
+  function setView(v){
+    state.view = v;
+    document.querySelectorAll(".seg button").forEach(function(b){
+      var on = b.getAttribute("data-view") === v;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    GRID.hidden = v !== "cards";
+    TLV.hidden = v !== "timeline";
+    document.querySelector(".cats").style.display = v === "cards" ? "" : "none";
+    document.querySelector(".statuses").style.display = v === "cards" ? "" : "none";
+    COUNT.style.display = v === "cards" ? "" : "none";
+    if(v === "timeline") renderTimeline();
+  }
+
+  /* ───────── 테마 ───────── */
+  var THEME_KEY = "eunju_dash_theme_v1";
+  function applyTheme(t){
+    document.documentElement.setAttribute("data-theme", t);
+    document.getElementById("themeIcon").textContent = t === "dark" ? "☾" : "☀";
+    document.getElementById("themeLabel").textContent = t === "dark" ? "다크" : "라이트";
+    try { localStorage.setItem(THEME_KEY, t); } catch(e){}
+  }
+  var savedTheme = null;
+  try { savedTheme = localStorage.getItem(THEME_KEY); } catch(e){}
+  if(!savedTheme){
+    savedTheme = (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+  }
+  applyTheme(savedTheme);
+
+  /* ───────── 이벤트 ───────── */
+  document.getElementById("themeBtn").addEventListener("click", function(){
+    applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+  });
+  Q.addEventListener("input", function(){
+    state.q = Q.value.trim();
+    if(state.view !== "cards") setView("cards");
+    renderCards();
+  });
+  document.querySelectorAll(".seg button").forEach(function(b){
+    b.addEventListener("click", function(){ setView(b.getAttribute("data-view")); });
+  });
+  GRID.addEventListener("click", function(e){
+    if(e.target.closest("a")) return;
+    var c = e.target.closest(".card");
+    if(c) openItem(c.getAttribute("data-id"));
+  });
+  GRID.addEventListener("keydown", function(e){
+    if(e.key !== "Enter" && e.key !== " ") return;
+    var c = e.target.closest(".card");
+    if(c){ e.preventDefault(); openItem(c.getAttribute("data-id")); }
+  });
+  var UP = document.getElementById("upcoming");
+  UP.addEventListener("click", function(e){
+    var u = e.target.closest(".up");
+    if(u) openItem(u.getAttribute("data-id"));
+  });
+  UP.addEventListener("keydown", function(e){
+    if(e.key !== "Enter" && e.key !== " ") return;
+    var u = e.target.closest(".up");
+    if(u){ e.preventDefault(); openItem(u.getAttribute("data-id")); }
+  });
+  TLV.addEventListener("click", function(e){
+    var ev = e.target.closest(".ev");
+    if(ev) openItem(ev.getAttribute("data-id"));
+  });
+  TLV.addEventListener("keydown", function(e){
+    if(e.key !== "Enter" && e.key !== " ") return;
+    var ev = e.target.closest(".ev");
+    if(ev){ e.preventDefault(); openItem(ev.getAttribute("data-id")); }
+  });
+  document.getElementById("mClose").addEventListener("click", closeModal);
+  OVERLAY.addEventListener("click", function(e){ if(e.target === OVERLAY) closeModal(); });
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape" && OVERLAY.classList.contains("open")) closeModal();
+  });
+
+  /* ───────── AI 집무실 플로어 ───────── */
+  var OFFICE_URL = {chatgpt:"https://chatgpt.com", suno:"https://suno.com", canva:"https://www.canva.com"};
+  var OFFICE_NAMES = {athena:"아테나", chatgpt:"ChatGPT", suno:"Suno", canva:"Canva"};
+  var TOAST_T = null;
+
+  function toast(msg){
+    var t = document.getElementById("officeToast");
+    if(!t) return;
+    t.textContent = msg;
+    t.classList.add("on");
+    clearTimeout(TOAST_T);
+    TOAST_T = setTimeout(function(){ t.classList.remove("on"); }, 2600);
+  }
+  function goDashboard(){
+    var target = document.getElementById("panel");
+    if(!target) return;
+    target.scrollIntoView({behavior:"smooth", block:"start"});
+    [document.getElementById("office"), document.querySelector(".kpis"), target].forEach(function(el){
+      if(!el) return;
+      el.classList.remove("flash");
+      void el.offsetWidth;
+      el.classList.add("flash");
+    });
+    var wait = ITEMS.filter(function(i){ return i.status === "waiting"; }).length;
+    toast("업무 대시보드로 이동했습니다 · 확인·선택 대기 " + wait + "건");
+  }
+  function roomGo(key){
+    if(key === "athena"){ goDashboard(); return; }
+    var url = OFFICE_URL[key];
+    if(url) window.open(url, "_blank", "noopener");
+  }
+
+  var FLOOR = document.getElementById("office");
+  if(FLOOR){
+    FLOOR.querySelectorAll(".room").forEach(function(g){
+      g.addEventListener("click", function(){ roomGo(g.getAttribute("data-room")); });
+    });
+    FLOOR.querySelectorAll(".plate").forEach(function(pl){
+      var key = pl.getAttribute("data-room");
+      var room = FLOOR.querySelector('.room[data-room="' + key + '"]');
+      pl.addEventListener("mouseenter", function(){ if(room) room.classList.add("lit"); });
+      pl.addEventListener("mouseleave", function(){ if(room) room.classList.remove("lit"); });
+    });
+    var gd = document.getElementById("goDash");
+    if(gd) gd.addEventListener("click", goDashboard);
+    var chip = document.getElementById("chipAthena");
+    if(chip){
+      var act = ITEMS.filter(function(i){ return i.cat === "routine" && i.status === "active"; }).length;
+      var w8 = ITEMS.filter(function(i){ return i.status === "waiting"; }).length;
+      chip.textContent = "루틴 " + act + " 가동 · 대기 " + w8;
+    }
+  }
+
+  /* ───────── 머리말·바닥글 (복호화된 데이터에서) ───────── */
+  document.getElementById("h1top").innerHTML = META.h1 + " <span>" + META.h1span + "</span>";
+  document.getElementById("subtop").innerHTML = META.sub;
+  document.getElementById("foot").innerHTML = META.foot;
+  document.title = "Office Dashboard · " + META.h1span;
+
+  /* ───────── 시작 ───────── */
+  renderKPI();
+  renderUpcoming();
+  renderCats();
+  renderStatuses();
+  renderCards();
+  setView("cards");
+
+  }
+
+  /* ===== PIN 잠금 + 복호화 ===== */
+  var ENC_URL = "data.enc.json";
+  var AAD = new TextEncoder().encode("athena-office/v1");
+  var SESS_KEY = "office_session_key_v1";
+  var lockEl = document.getElementById("lock");
+  var dotsEl = document.getElementById("pinDots");
+  var msgEl = document.getElementById("lockMsg");
+  var unlockBtn = document.getElementById("unlockBtn");
+  var padEl = document.getElementById("pad");
+  var pin = "";
+  var env = null;
+  var busy = false;
+  var failures = 0;
+  var opened = false;
+
+  window.__jsErrors = [];
+  window.addEventListener("error", function(ev){ window.__jsErrors.push(String(ev.message || ev.error)); });
+  window.addEventListener("unhandledrejection", function(ev){ window.__jsErrors.push(String(ev.reason)); });
+
+  /* 저장된 테마를 잠금 화면에도 적용 */
+  try {
+    var earlyTheme = localStorage.getItem("eunju_dash_theme_v1");
+    if(earlyTheme) document.documentElement.setAttribute("data-theme", earlyTheme);
+  } catch(e){}
+
+  function b64ToBytes(b64){
+    var bin = atob(b64), out = new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function bytesToB64(u8){
+    var s = "";
+    for(var i=0;i<u8.length;i++) s += String.fromCharCode(u8[i]);
+    return btoa(s);
+  }
+  function setMsg(text, isErr){
+    msgEl.textContent = text;
+    if(isErr) msgEl.classList.add("err"); else msgEl.classList.remove("err");
+  }
+  function paint(){
+    for(var i=0;i<dotsEl.children.length;i++){
+      dotsEl.children[i].classList.toggle("on", i < pin.length);
+    }
+    unlockBtn.disabled = busy || pin.length !== 4;
+  }
+  function resetPin(){ pin = ""; paint(); }
+  function shake(text){
+    dotsEl.classList.remove("err");
+    void dotsEl.offsetWidth;
+    dotsEl.classList.add("err");
+    setMsg(text, true);
+    setTimeout(function(){ dotsEl.classList.remove("err"); }, 700);
+  }
+
+  function fetchEnv(){
+    if(env) return Promise.resolve(env);
+    return fetch(ENC_URL, {cache:"no-store"}).then(function(r){
+      if(!r.ok) throw new Error("data.enc.json HTTP " + r.status);
+      return r.json();
+    }).then(function(j){
+      if(!j || !j.ct || !j.iv || !j.salt || !j.iter) throw new Error("data.enc.json 형식 오류");
+      env = j;
+      return env;
+    });
+  }
+
+  function deriveKey(pinStr){
+    return fetchEnv().then(function(e){
+      var base = crypto.subtle.importKey(
+        "raw", new TextEncoder().encode(pinStr), "PBKDF2", false, ["deriveKey"]
+      );
+      return base;
+    }).then(function(base){
+      return crypto.subtle.deriveKey(
+        {name:"PBKDF2", salt:b64ToBytes(env.salt), iterations:env.iter, hash:"SHA-256"},
+        base, {name:"AES-GCM", length:256}, true, ["decrypt"]
+      );
+    });
+  }
+
+  function decryptWith(key){
+    return crypto.subtle.decrypt(
+      {name:"AES-GCM", iv:b64ToBytes(env.iv), additionalData:AAD, tagLength:128}, key, b64ToBytes(env.ct)
+    ).then(function(buf){
+      return JSON.parse(new TextDecoder("utf-8").decode(buf));
+    });
+  }
+
+  function unlock(data){
+    if(opened) return;
+    opened = true;
+    try { startApp(data); } catch(err){
+      window.__jsErrors.push("startApp: " + (err && err.message));
+      throw err;
+    }
+    document.body.classList.remove("locked");
+    if(lockEl) lockEl.parentNode.removeChild(lockEl);
+    window.scrollTo(0, 0);
+  }
+
+  function tryUnlock(){
+    if(busy || pin.length !== 4) return;
+    busy = true;
+    unlockBtn.disabled = true;
+    unlockBtn.textContent = "확인 중…";
+    setMsg("암호를 푸는 중입니다…", false);
+    deriveKey(pin)
+      .then(function(key){
+        return crypto.subtle.exportKey("raw", key).then(function(raw){
+          return decryptWith(key).then(function(data){
+            try { sessionStorage.setItem(SESS_KEY, bytesToB64(new Uint8Array(raw))); } catch(e){}
+            return data;
+          });
+        });
+      })
+      .then(function(data){
+        unlock(data);
+      })
+      .catch(function(err){
+        failures++;
+        console.warn("unlock failed:", err && err.message);
+        busy = false;
+        unlockBtn.textContent = "잠금 해제";
+        resetPin();
+        if(String(err && err.message).indexOf("HTTP") >= 0 || String(err && err.message).indexOf("형식") >= 0){
+          setMsg("데이터 파일을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.", true);
+        } else {
+          shake("PIN이 맞지 않습니다. 다시 입력해 주세요.");
+        }
+        paint();
+      });
+  }
+
+  /* 키보드 입력 (데스크톱) */
+  document.addEventListener("keydown", function(e){
+    if(document.body.classList.contains("locked") === false) return;
+    if(/^[0-9]$/.test(e.key)){
+      if(pin.length < 4){ pin += e.key; paint(); if(pin.length === 4) setMsg("잠금 해제를 눌러 주세요.", false); }
+      e.preventDefault();
+    } else if(e.key === "Backspace"){
+      pin = pin.slice(0, -1); paint(); e.preventDefault();
+    } else if(e.key === "Enter"){
+      tryUnlock(); e.preventDefault();
+    }
+  });
+
+  if(padEl){
+    padEl.addEventListener("click", function(e){
+      var b = e.target.closest("button[data-k]");
+      if(!b) return;
+      var k = b.getAttribute("data-k");
+      if(k === "del"){ pin = pin.slice(0, -1); }
+      else if(k === "clear"){ pin = ""; }
+      else if(pin.length < 4){ pin += k; }
+      setMsg(pin.length === 4 ? "잠금 해제를 눌러 주세요." : "잠금을 풀면 오늘의 업무가 열립니다.", false);
+      paint();
+      if(navigator.vibrate) { try { navigator.vibrate(8); } catch(err){} }
+    });
+  }
+  unlockBtn.addEventListener("click", tryUnlock);
+
+  /* 같은 탭(세션)에서 새로고침하면 다시 묻지 않고 바로 연다 */
+  function resumeSession(){
+    var saved = null;
+    try { saved = sessionStorage.getItem(SESS_KEY); } catch(e){}
+    if(!saved) return false;
+    fetchEnv()
+      .then(function(e){
+        return crypto.subtle.importKey("raw", b64ToBytes(saved), {name:"AES-GCM"}, true, ["decrypt"]);
+      })
+      .then(function(key){ return decryptWith(key); })
+      .then(function(data){ unlock(data); })
+      .catch(function(){
+        try { sessionStorage.removeItem(SESS_KEY); } catch(e){}
+        paint();
+        setMsg("다시 PIN을 입력해 주세요.", false);
+      });
+    return true;
+  }
+
+  /* 헤더의 잠금 버튼 */
+  document.getElementById("lockBtn").addEventListener("click", function(){
+    try { sessionStorage.removeItem(SESS_KEY); } catch(e){}
+    location.reload();
+  });
+
+  paint();
+  resumeSession();
+
+})();
+</script>
+</body>
+</html>

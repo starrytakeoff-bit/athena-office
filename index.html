@@ -1512,7 +1512,7 @@
             <div class="plate-job">기획 · 지시 · 검수</div>
             <div class="plate-foot">
               <span class="plate-chip">기획·검수</span>
-              <a class="plate-btn" href="https://chatgpt.com" target="_blank" rel="noopener">바로가기 ↗</a>
+              <a class="plate-btn" href="https://chatgpt.com/#native" target="_blank" rel="noopener">바로가기 ↗</a>
             </div>
           </div>
           <div class="plate" data-room="suno">
@@ -1521,7 +1521,7 @@
             <div class="plate-job">요가 BGM 작곡</div>
             <div class="plate-foot">
               <span class="plate-chip">BGM 11편</span>
-              <a class="plate-btn" href="https://suno.com" target="_blank" rel="noopener">바로가기 ↗</a>
+              <a class="plate-btn" href="https://suno.com/create" target="_blank" rel="noopener">바로가기 ↗</a>
             </div>
           </div>
           <div class="plate" data-room="canva">
@@ -1530,7 +1530,7 @@
             <div class="plate-job">썸네일 · 영상 편집</div>
             <div class="plate-foot">
               <span class="plate-chip">썸네일·영상</span>
-              <a class="plate-btn" href="https://www.canva.com" target="_blank" rel="noopener">바로가기 ↗</a>
+              <a class="plate-btn" href="https://www.canva.com/design" target="_blank" rel="noopener">바로가기 ↗</a>
             </div>
           </div>
         </div>
@@ -1958,8 +1958,27 @@
   });
 
   /* ───────── AI 집무실 플로어 ───────── */
-  var OFFICE_URL = {chatgpt:"https://chatgpt.com", suno:"https://suno.com", canva:"https://www.canva.com"};
+  /* iOS Universal Link(AASA 확인) 주소
+     ChatGPT  / + fragment native → 앱 홈·새 대화 시작
+     Suno     /create  → 앱 (루트 "/"는 AASA 미포함)
+     Canva    /design  → 앱 (루트 "/"는 AASA 미포함)
+     데이터 links 에 값이 있으면 그 값을 쓴다. */
+  var OFFICE_URL = {
+    chatgpt: (L && L.chatgpt) || "https://chatgpt.com/#native",
+    suno: (L && L.suno) || "https://suno.com/create",
+    canva: (L && L.canva) || "https://www.canva.com/design"
+  };
   var OFFICE_NAMES = {athena:"아테나", chatgpt:"ChatGPT", suno:"Suno", canva:"Canva"};
+  /* iOS Safari·홈 화면 웹앱은 window.open 이나 target=_blank 로는 Universal Link를 앱으로
+     넘기지 않는다. 같은 탭의 표준 링크 이동만 설치된 앱으로 이어진다. */
+  function detectIOS(){
+    try{
+      var nav = window.navigator || {};
+      var ua = nav.userAgent || "";
+      return /iPad|iPhone|iPod/.test(ua) || (nav.platform === "MacIntel" && nav.maxTouchPoints > 1);
+    }catch(e){ return false; }
+  }
+  var IS_IOS = detectIOS();
   var TOAST_T = null;
 
   function toast(msg){
@@ -1983,10 +2002,14 @@
     var wait = ITEMS.filter(function(i){ return i.status === "waiting"; }).length;
     toast("업무 대시보드로 이동했습니다 · 확인·선택 대기 " + wait + "건");
   }
+  function openExternal(url){
+    if(!url) return;
+    if(IS_IOS){ location.href = url; return; }
+    window.open(url, "_blank", "noopener");
+  }
   function roomGo(key){
     if(key === "athena"){ goDashboard(); return; }
-    var url = OFFICE_URL[key];
-    if(url) window.open(url, "_blank", "noopener");
+    openExternal(OFFICE_URL[key]);
   }
 
   var FLOOR = document.getElementById("office");
@@ -1997,6 +2020,9 @@
     FLOOR.querySelectorAll(".plate").forEach(function(pl){
       var key = pl.getAttribute("data-room");
       var room = FLOOR.querySelector('.room[data-room="' + key + '"]');
+      var link = pl.querySelector("a.plate-btn");
+      if(link && OFFICE_URL[key]) link.setAttribute("href", OFFICE_URL[key]);
+      if(link && IS_IOS) link.removeAttribute("target");
       pl.addEventListener("mouseenter", function(){ if(room) room.classList.add("lit"); });
       pl.addEventListener("mouseleave", function(){ if(room) room.classList.remove("lit"); });
     });

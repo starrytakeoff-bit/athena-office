@@ -114,6 +114,14 @@
   .plate-btn:hover{background:var(--lilac);color:#fff;border-color:var(--lilac)}
   html[data-theme="dark"] .plate-btn:hover{color:#14151f}
   .scroll-hint{display:none;text-align:center;font-size:12px;color:var(--muted);padding:9px 0 12px;font-weight:700}
+  /* ── 아테나 책상 왼쪽 모니터 = 네이버 블로그 바로가기 ── */
+  .blog-screen{cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none}
+  .blog-screen .bs-halo,.blog-screen .bs-label{opacity:0;transition:opacity .28s ease}
+  .blog-screen .bs-label{transform:translateY(3px);transform-box:fill-box;transform-origin:50% 100%;transition:opacity .28s ease,transform .28s ease}
+  .blog-screen:hover .bs-halo,.blog-screen:focus-visible .bs-halo{opacity:1}
+  .blog-screen:hover .bs-label,.blog-screen:focus-visible .bs-label{opacity:1;transform:translateY(0)}
+  .blog-screen:focus-visible .bs-ring{stroke:#03c75a;stroke-width:2.8;opacity:1}
+  @media (prefers-reduced-motion:reduce){.blog-screen .bs-halo,.blog-screen .bs-label{transition:none}}
   .office .room{cursor:pointer}
   .office .room .lamp-glow{opacity:0;transition:opacity .5s ease}
   .office .room:hover .lamp-glow,.office .room.lit .lamp-glow{opacity:1}
@@ -505,7 +513,7 @@
       <div>
         <div class="office-kicker">AI Office Floor</div>
         <h2>네 개의 방, 네 명의 동료</h2>
-        <p class="office-sub">따뜻한 원목 책상과 화분, 스탠드 조명이 있는 집무실에서 넷이 함께 일합니다. 방을 누르면 그 일터로 데려갑니다.</p>
+        <p class="office-sub">따뜻한 원목 책상과 화분, 스탠드 조명이 있는 집무실에서 넷이 함께 일합니다. 방을 누르면 그 일터로 데려갑니다.<br>아테나 책상 왼쪽 모니터의 초록 <b>N</b>을 누르면 사주 블로그로 이동합니다.</p>
       </div>
       <div class="office-tip"><i></i>방 위에 마우스를 올리면 불이 켜집니다</div>
     </div>
@@ -862,6 +870,44 @@
 
       </g>
       <rect class="hit" x="0" y="22" width="400" height="538" fill="#ffffff" fill-opacity="0" pointer-events="all"/>
+
+      <!-- 아테나 책상 왼쪽 모니터 = 네이버 블로그(SAJU INSIDERS) 바로가기 -->
+      <a class="blog-screen" id="blogScreen" href="https://blog.naver.com/hera_t" target="_blank" rel="noopener noreferrer"
+         aria-label="📝 네이버 블로그 · SAJU INSIDERS 바로가기">
+        <title>📝 네이버 블로그 · SAJU INSIDERS ↗</title>
+        <rect class="bs-hit" x="80" y="244" width="70" height="88" rx="8" fill="#ffffff" fill-opacity="0" pointer-events="all"/>
+        <g class="bs-halo" aria-hidden="true">
+          <rect x="80.5" y="246.5" width="69" height="83" rx="10" fill="#03c75a" opacity=".16"/>
+          <rect class="bs-ring" x="80.5" y="246.5" width="69" height="83" rx="10" fill="none" stroke="#03c75a" stroke-width="2" opacity=".7"/>
+        </g>
+        <g class="bs-screen" aria-hidden="true">
+          <rect x="87.5" y="253.5" width="55" height="69" rx="4" fill="#ffffff"/>
+          <path d="M87.5 257.5a4 4 0 0 1 4-4h47a4 4 0 0 1 4 4v6.4h-55z" fill="#03c75a"/>
+          <rect x="90.6" y="255.9" width="9.6" height="9.6" rx="2.4" fill="#ffffff"/>
+          <text x="95.4" y="263.1" font-family="Arial,Helvetica,sans-serif" font-size="7.4" font-weight="800" fill="#03c75a" text-anchor="middle">N</text>
+          <text x="102.8" y="263" font-family="Arial,Helvetica,sans-serif" font-size="4.3" font-weight="800" fill="#ffffff" letter-spacing=".35">BLOG</text>
+          <circle cx="132.4" cy="259.4" r="1.5" fill="#ffffff" opacity=".55"/>
+          <circle cx="136.6" cy="259.4" r="1.5" fill="#ffffff" opacity=".85"/>
+          <rect x="90.6" y="268" width="31" height="3.2" rx="1.6" fill="#12261b" opacity=".5"/>
+          <rect x="90.6" y="273.4" width="21" height="2.4" rx="1.2" fill="#12261b" opacity=".26"/>
+          <rect x="90.6" y="279" width="30" height="14.4" rx="2.2" fill="#e6f7ee"/>
+          <path d="M93 290.4l5.4-5.6 4 3.8 3.2-3 6.6 4.8z" fill="#a9e0c2"/>
+          <circle cx="112.6" cy="283" r="1.7" fill="#7ed3a5"/>
+          <rect x="123.6" y="279.4" width="14.6" height="2.4" rx="1.2" fill="#12261b" opacity=".26"/>
+          <rect x="123.6" y="283.8" width="14.6" height="2.4" rx="1.2" fill="#12261b" opacity=".2"/>
+          <rect x="123.6" y="288.2" width="9.6" height="2.4" rx="1.2" fill="#12261b" opacity=".15"/>
+          <rect x="90.6" y="297" width="45" height="2.4" rx="1.2" fill="#12261b" opacity=".16"/>
+          <rect x="90.6" y="301.4" width="30" height="2.4" rx="1.2" fill="#12261b" opacity=".11"/>
+          <rect x="90.6" y="307.6" width="42" height="11.4" rx="5.7" fill="#03c75a"/>
+          <text x="111.6" y="315.6" font-family="'Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',sans-serif" font-size="6.2" font-weight="800" fill="#ffffff" text-anchor="middle">블로그 ↗</text>
+          <rect x="87.5" y="253.5" width="55" height="69" rx="4" fill="none" stroke="#ffffff" stroke-width=".7" opacity=".5"/>
+        </g>
+        <g class="bs-label" aria-hidden="true">
+          <rect x="78" y="228" width="76" height="15.6" rx="7.8" fill="#03c75a"/>
+          <path d="M110 243.4h12l-6 6.2z" fill="#03c75a"/>
+          <text x="116" y="238.8" font-family="'Apple SD Gothic Neo','Malgun Gothic','Helvetica Neue',sans-serif" font-size="7.4" font-weight="800" fill="#ffffff" text-anchor="middle">네이버 블로그 ↗</text>
+        </g>
+      </a>
     </g>
   </g>
   
@@ -2034,6 +2080,20 @@
       var w8 = ITEMS.filter(function(i){ return i.status === "waiting"; }).length;
       chip.textContent = "루틴 " + act + " 가동 · 대기 " + w8;
     }
+  }
+
+  /* ───────── 아테나 책상 모니터 → 네이버 블로그 바로가기 ───────── */
+  /* 모니터는 방 전체 클릭(대시보드로 이동) 안에 있으므로, 모니터를 누를 때는
+     링크 이동만 하고 방 클릭으로 번지지 않게 stopPropagation 으로 끊는다. */
+  var BLOG_URL = (L && (L.naver_blog || L.blog)) || "https://blog.naver.com/hera_t";
+  var blogScreen = document.getElementById("blogScreen");
+  if(blogScreen){
+    blogScreen.setAttribute("href", BLOG_URL);
+    if(IS_IOS) blogScreen.removeAttribute("target");   /* iOS는 같은 탭, 데스크톱은 새 탭 */
+    blogScreen.addEventListener("click", function(e){ e.stopPropagation(); });
+    blogScreen.addEventListener("keydown", function(e){
+      if(e.key === "Enter" || e.key === " ") e.stopPropagation();
+    });
   }
 
   /* ───────── 머리말·바닥글 (복호화된 데이터에서) ───────── */

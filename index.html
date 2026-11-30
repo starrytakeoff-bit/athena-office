@@ -1578,7 +1578,7 @@
     <div class="kpi">
       <div class="lab">전체 업무 영역</div>
       <div class="val" id="kpiTotal">–<small>개</small></div>
-      <div class="meta">8개 카테고리 · 카드를 눌러 상세 보기</div>
+      <div class="meta" id="kpiCatsMeta">카테고리 · 카드를 눌러 상세 보기</div>
     </div>
     <div class="kpi">
       <div class="lab">자동 루틴</div>
@@ -1684,6 +1684,8 @@
   /* ───────── KPI ───────── */
   function renderKPI(){
     document.getElementById("kpiTotal").innerHTML = ITEMS.length + '<small>개</small>';
+    var cm = document.getElementById("kpiCatsMeta");
+    if(cm) cm.textContent = CATS.length + "개 카테고리 · 카드를 눌러 상세 보기";
     var routine = ITEMS.filter(function(i){ return i.cat === "routine"; });
     var act = routine.filter(function(i){ return i.status === "active"; }).length;
     var pau = routine.filter(function(i){ return i.status === "paused"; }).length;
